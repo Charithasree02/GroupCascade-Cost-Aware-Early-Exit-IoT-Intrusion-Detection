@@ -1,0 +1,277 @@
+{
+  "n_sessions": 109252,
+  "classes": {
+    "Benign": 45584,
+    "BashLite-C&C": 20000,
+    "BashLite-Spread": 20000,
+    "Mirai-Spread": 20000,
+    "Mirai-C&C": 3544,
+    "Torii": 124
+  },
+  "captures": {
+    "bashlite_leg_light": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_CC_fan": {
+      "Benign": 0,
+      "BashLite-C&C": 5000,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_CC_light": {
+      "Benign": 0,
+      "BashLite-C&C": 5000,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_CC_lock": {
+      "Benign": 0,
+      "BashLite-C&C": 5000,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_CC_switch": {
+      "Benign": 0,
+      "BashLite-C&C": 5000,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_spread_fan": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 5000,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_spread_light": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 5000,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_spread_lock": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 5000,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "bashlite_mal_spread_switch": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 5000,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_leg_fan": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_leg_light": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_leg_lock": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_leg_switch": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_mal_CC_fan": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 1918,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_mal_CC_light": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 542,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_mal_CC_lock": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 355,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_mal_CC_switch": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 729,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "mirai_mal_spread_fan": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 5000,
+      "Torii": 0
+    },
+    "mirai_mal_spread_light": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 5000,
+      "Torii": 0
+    },
+    "mirai_mal_spread_lock": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 5000,
+      "Torii": 0
+    },
+    "mirai_mal_spread_switch": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 5000,
+      "Torii": 0
+    },
+    "torii_leg_fan": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_leg_light": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_leg_lock": {
+      "Benign": 3551,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_leg_raspberry1": {
+      "Benign": 1889,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_leg_raspberry2": {
+      "Benign": 144,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_leg_switch": {
+      "Benign": 5000,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 0
+    },
+    "torii_mal_fan": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 43
+    },
+    "torii_mal_light": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 2
+    },
+    "torii_mal_lock": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 1
+    },
+    "torii_mal_raspberry1": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 19
+    },
+    "torii_mal_raspberry2": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 19
+    },
+    "torii_mal_switch": {
+      "Benign": 0,
+      "BashLite-C&C": 0,
+      "BashLite-Spread": 0,
+      "Mirai-C&C": 0,
+      "Mirai-Spread": 0,
+      "Torii": 40
+    }
+  }
+}

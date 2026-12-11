@@ -1,0 +1,37 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== protocols ===
+  E3 seed=0 random (paper): done
+  E3 seed=0 temporal: done
+  E3 seed=1 random (paper): done
+  E3 seed=1 temporal: done
+  E3 seed=2 random (paper): done
+  E3 seed=2 temporal: done
+  E3 seed=3 random (paper): done
+  E3 seed=3 temporal: done
+  E3 seed=4 random (paper): done
+  E3 seed=4 temporal: done
+                                                               f1_macro    f1_w  accuracy  dup_rate
+protocol                   features                     model                                      
+random (paper)             all groups                   RF       0.9993  0.9992    0.9992    0.0080
+                                                        XGB      0.9997  0.9997    0.9997       NaN
+                           all groups w/o identifiers   RF       0.9982  0.9978    0.9978    0.0355
+                                                        XGB      0.9984  0.9980    0.9980       NaN
+                           identifiers only (ports+TTL) RF       0.9842  0.9926    0.9926       NaN
+                           paper (B,F,S,C,P)            RF       0.9994  0.9991    0.9991    0.2604
+                                                        XGB      0.9997  0.9997    0.9997       NaN
+                           paper w/o identifiers        RF       0.8758  0.8832    0.8943    0.7500
+                                                        XGB      0.8817  0.8886    0.8979       NaN
+random, de-duplicated test all groups                   RF       0.9993  0.9992    0.9992    0.0000
+                           all groups w/o identifiers   RF       0.9981  0.9977    0.9977    0.0000
+                           paper (B,F,S,C,P)            RF       0.9978  0.9988    0.9988    0.0000
+                           paper w/o identifiers        RF       0.9204  0.9672    0.9672    0.0000
+temporal                   all groups                   RF       0.9943  0.9941    0.9941    0.0082
+                                                        XGB      0.9952  0.9956    0.9956       NaN
+                           all groups w/o identifiers   RF       0.9933  0.9927    0.9927    0.0307
+                                                        XGB      0.9935  0.9929    0.9929       NaN
+                           identifiers only (ports+TTL) RF       0.7955  0.8963    0.9100       NaN
+                           paper (B,F,S,C,P)            RF       0.9694  0.9716    0.9723    0.2122
+                                                        XGB      0.9951  0.9956    0.9956       NaN
+                           paper w/o identifiers        RF       0.8723  0.8819    0.8938    0.7612
+                                                        XGB      0.8803  0.8894    0.8994       NaN
+done in 627s

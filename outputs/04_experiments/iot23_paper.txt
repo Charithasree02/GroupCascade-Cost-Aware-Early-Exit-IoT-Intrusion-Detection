@@ -1,0 +1,34 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== paper ===
+  E1 seed=0 DT   acc=0.9993 f1w=0.9993 f1m=0.9993
+  E1 seed=0 RF   acc=0.9989 f1w=0.9989 f1m=0.9992
+  E1 seed=0 KNN  acc=0.9953 f1w=0.9952 f1m=0.9963
+  E1 seed=0 XGB  acc=0.9998 f1w=0.9998 f1m=0.9998
+  E1 seed=0 MLP  acc=0.9369 f1w=0.9385 f1m=0.9389
+  E1 seed=1 DT   acc=0.9998 f1w=0.9998 f1m=0.9998
+  E1 seed=1 RF   acc=0.9994 f1w=0.9994 f1m=0.9996
+  E1 seed=1 KNN  acc=0.9960 f1w=0.9960 f1m=0.9968
+  E1 seed=1 XGB  acc=0.9997 f1w=0.9997 f1m=0.9996
+  E1 seed=1 MLP  acc=0.9444 f1w=0.9434 f1m=0.9399
+  E1 seed=2 DT   acc=0.9997 f1w=0.9997 f1m=0.9996
+  E1 seed=2 RF   acc=0.9990 f1w=0.9990 f1m=0.9993
+  E1 seed=2 KNN  acc=0.9957 f1w=0.9957 f1m=0.9965
+  E1 seed=2 XGB  acc=0.9998 f1w=0.9998 f1m=0.9998
+  E1 seed=2 MLP  acc=0.9467 f1w=0.9462 f1m=0.9442
+  E1 seed=3 DT   acc=0.9995 f1w=0.9995 f1m=0.9995
+  E1 seed=3 RF   acc=0.9993 f1w=0.9993 f1m=0.9995
+  E1 seed=3 KNN  acc=0.9957 f1w=0.9957 f1m=0.9965
+  E1 seed=3 XGB  acc=0.9995 f1w=0.9995 f1m=0.9996
+  E1 seed=3 MLP  acc=0.9450 f1w=0.9452 f1m=0.9434
+  E1 seed=4 DT   acc=0.9998 f1w=0.9998 f1m=0.9997
+  E1 seed=4 RF   acc=0.9992 f1w=0.9992 f1m=0.9993
+  E1 seed=4 KNN  acc=0.9959 f1w=0.9959 f1m=0.9966
+  E1 seed=4 XGB  acc=0.9996 f1w=0.9996 f1m=0.9996
+  E1 seed=4 MLP  acc=0.9478 f1w=0.9472 f1m=0.9450
+      accuracy            f1_w         f1_macro        
+          mean     std    mean     std     mean     std
+model                                                  
+DT      0.9997  0.0001  0.9997  0.0001   0.9996  0.0001
+RF      0.9993  0.0003  0.9993  0.0003   0.9995  0.0003
+XGB     0.9997  0.0001  0.9997  0.0001   0.9997  0.0002
+done in 1151s

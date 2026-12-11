@@ -1,0 +1,754 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{iftex}
+\ifXeTeX % local builds with XeTeX/Tectonic: Times-compatible fonts (Overleaf pdfLaTeX uses IEEEtran's Times)
+  \usepackage{amsmath}
+  \usepackage{unicode-math}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setmathfont{texgyretermes-math.otf}
+\else
+  \usepackage{amsmath,amssymb}
+\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{placeins}
+\graphicspath{{figures/}}
+\hyphenation{Group-Cascade Med-BIoT time-stamp}
+
+\begin{document}
+
+\title{GroupCascade: Cost-Aware Early-Exit Cascades over Semantic Feature Groups for Lightweight IoT Intrusion Detection}
+
+\author{Sravya~Missula, Snigdha~Jallipalli, and Charitha~Shree~Jangam%
+\thanks{The authors are with the Department of Computer Science and Engineering, Amrita Vishwa Vidyapeetham, Amaravati, Andhra Pradesh, India (e-mail: sravyamissula137@gmail.com; jallipallisnigdha@gmail.com; jangamcharithashree@gmail.com).}}
+
+\markboth{}{Missula \MakeLowercase{\textit{et al.}}: GroupCascade for Lightweight IoT Intrusion Detection}
+
+\maketitle
+
+% ===========================================================================
+\begin{abstract}
+Intrusion detection for the Internet of Things (IoT) has to be accurate and
+cheap, because gateways and devices have little computing power. A recent
+method by He \emph{et al.} groups interpretable protocol-header features by
+their role in the protocol and reports accuracies above 99.5\,\%, but it
+always computes every feature on the complete session and is evaluated with a
+random train/test split. We re-implement that method on raw public captures
+(IoT-23 and MedBIoT; 2.6\,GB, 10.5\,M packets) and extend it in three
+directions. GroupCascade measures what each feature group costs to extract,
+selects a nested sequence of (feature group, packet depth) stages with a
+cost-aware greedy search, and lets every flow leave the cascade as soon as a
+stage is confident. Three additional groups (timing, packet size and a causal
+host context) are introduced. The evaluation adds de-duplicated, temporal and
+leave-one-capture-out protocols. The original pipeline reaches 0.999
+macro-F1 under its own protocol, yet two port and two TTL fields alone reach
+0.984 there and only 0.796 on later traffic. Under the temporal protocol,
+GroupCascade lowers per-flow feature-extraction cost by 3.4--27$\times$ and
+the mean time to a decision by 2.5--90$\times$, stays within 0.3--0.7
+macro-F1 points of full-session models at a false-positive rate of
+0.11--0.16\,\%, and beats a static model with the same budget in 19 of 20
+runs. Detection of entirely unseen malware families remains limited.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet of Things, intrusion detection, early classification, classifier cascades, cost-sensitive learning, feature grouping, data leakage.
+\end{IEEEkeywords}
+
+% ===========================================================================
+\section{Introduction}
+\IEEEPARstart{C}{heap} consumer and industrial IoT devices are attractive
+targets for botnets. Mirai showed in 2016 that hundreds of thousands of
+cameras and routers with default credentials can be recruited within days and
+used for record-size denial-of-service attacks~\cite{mirai,kolias}. Because
+such devices cannot run heavy defences themselves, network intrusion detection
+systems (NIDS) placed on the device or the home gateway are a natural line of
+defence~\cite{zarpelao,hajiheidari}. A practical IoT NIDS must therefore meet
+three requirements at once: it must be accurate, it must be cheap enough for
+constrained hardware, and it should raise an alarm early, before an attack
+has run its course.
+
+He \emph{et al.}~\cite{he2024} proposed a lightweight method that addresses
+the first two requirements. Their pipeline parses raw packet captures into
+semantic, protocol-header-level features, merges sessions by their 5-tuple,
+and groups the features according to their role in the protocol (basic
+information, flags, transmission status, communication statistics and
+payload). With classical learners it reports more than 99.5\,\% accuracy and
+F1 on Bot-IoT~\cite{botiot}, MedBIoT~\cite{medbiot} and
+MQTT-IoT-IDS2020~\cite{mqtt}.
+
+We identify three limitations of that design. First, the feature groups are
+used only after training, to explain which features matter for which attack;
+at inference every group is still computed over the complete session,
+although the groups differ widely in extraction cost and in how early they
+carry information. Second, features are selected by a fixed rule (a feature
+is kept if it alone reaches F1\,$>$\,30\,\%), which ignores cost and feature
+interactions. Third, results come from a random 70/30 split of sessions. IoT
+attack traffic is highly repetitive and some features, such as ports and
+time-to-live (TTL) values, identify the capture environment rather than the
+attack, so random splits can reward memorisation~\cite{arp2022,sommer2010,engelen2021,kaufman2012}.
+
+This paper keeps the semantic feature groups of~\cite{he2024} and turns them
+into a resource that is spent per flow at inference time. Its contributions
+are:
+\begin{enumerate}
+\item an open re-implementation of the base pipeline on raw public captures,
+with a vectorised parser that reassembles IP fragments, exact alignment of
+every packet to the released ground truth, and an online feature extractor
+that is verified to match the offline one;
+\item \emph{GroupCascade}, a cascade over feature groups and packet depth
+whose stages are chosen by a Cost-Aware Group Selection (CAGS) search using
+measured extraction costs, with asymmetric confidence thresholds tuned under
+temporal drift;
+\item three new feature groups---timing, packet size and a causal cross-flow
+host context---that keep accuracy when identifier features are removed; and
+\item an evaluation that adds de-duplicated, temporal and
+leave-one-capture-out protocols, an identifier-shortcut audit, five random
+seeds and McNemar significance tests to the protocol of~\cite{he2024}.
+\end{enumerate}
+
+Section~\ref{sec:related} reviews related work and Section~\ref{sec:base}
+summarises the base method. Section~\ref{sec:method} presents GroupCascade,
+Section~\ref{sec:setup} the experimental setup and Section~\ref{sec:results}
+the results. Section~\ref{sec:discussion} discusses limitations and
+Section~\ref{sec:conclusion} concludes.
+
+% ===========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Machine-learning IDS for IoT}
+Surveys classify IoT intrusion detection by placement, detection strategy and
+validation~\cite{zarpelao,hajiheidari}. Flow statistics with tree ensembles
+remain a strong baseline: Doshi \emph{et al.}~\cite{doshi} detect consumer-IoT
+DDoS traffic from a few stateless and stateful features, Kumar
+\emph{et al.}~\cite{kumar2022} compare classical learners on IoT traffic, and
+Grinsztajn \emph{et al.}~\cite{grinsztajn2022} show more generally that tree
+ensembles still outperform deep networks on tabular data. Deep models such as
+N-BaIoT~\cite{nbaiot}, Kitsune~\cite{kitsune} and the CNN of Ullah and
+Mahmoud~\cite{ullah} reach high accuracy but need more memory and compute.
+Public datasets include Bot-IoT~\cite{botiot}, MedBIoT~\cite{medbiot},
+MQTT-IoT-IDS2020~\cite{mqtt}, IoT-23~\cite{iot23}, Edge-IIoTset~\cite{edgeiiot}
+and CICIoT2023~\cite{ciciot2023}; Ring \emph{et al.}~\cite{ring2019} survey
+NIDS datasets in general. The base method~\cite{he2024} belongs to the
+classical, interpretable family and is the starting point of this work.
+
+\subsection{Early traffic classification}
+Bernaille \emph{et al.}~\cite{bernaille2006} showed that the sizes of the
+first few packets of a TCP connection identify its application, and early
+classification is a recurring theme in traffic analysis~\cite{nguyen2008}.
+Online detectors such as Kitsune~\cite{kitsune} update incremental statistics
+per packet. GroupCascade generalises the question ``how many packets?'' into a
+joint choice of packet depth and feature group that is made per flow at run
+time.
+
+\subsection{Cost-sensitive cascades}
+Cascades of increasingly expensive classifiers date back to the face detector
+of Viola and Jones~\cite{viola2001}. Xu \emph{et al.}~\cite{xu2014} optimise
+cascades and trees for feature-evaluation cost, and early-exit networks such
+as BranchyNet~\cite{branchynet} stop computation once a prediction is
+confident. To our knowledge, pricing \emph{semantic protocol feature groups}
+by measured extraction cost and combining them with packet depth has not been
+studied for IoT intrusion detection.
+
+\subsection{Evaluation pitfalls}
+Sommer and Paxson~\cite{sommer2010} warned early that NIDS evaluation differs
+from other ML settings. Arp \emph{et al.}~\cite{arp2022} list data snooping
+and spurious correlations among the most common pitfalls in security ML;
+Kaufman \emph{et al.}~\cite{kaufman2012} formalise leakage; Pendlebury
+\emph{et al.}~\cite{tesseract} show that ignoring time inflates malware
+detection results; and Engelen \emph{et al.}~\cite{engelen2021} document
+labelling and construction artefacts in CICIDS2017~\cite{cicids2017}. Concept
+drift~\cite{gama2014} further means that validation data should resemble
+future traffic. Our evaluation applies these lessons to the setting
+of~\cite{he2024}.
+
+% ===========================================================================
+\section{Background: Feature Grouping for IoT IDS}
+\label{sec:base}
+The base method~\cite{he2024} has four stages. (1) A fast protocol parser
+turns raw PCAP files into packet metadata (5-tuple, timestamps and header
+fields). (2) Upstream and downstream packets of one session are aggregated
+into a feature vector; sessions with the same 5-tuple whose gap is at most
+$t$ seconds are merged into a flow, and only its first $k$ sessions are kept
+($k{=}1$ in~\cite{he2024}). (3) Features are grouped by their role in the
+protocol: for TCP, basic information, flags, transmission status,
+communication (including F29--F33: elapsed time and received/sent bytes and
+packets) and payload. (4) Decision tree~\cite{cart}, random forest
+(RF)~\cite{breiman2001}, $k$-nearest neighbours~\cite{knn} and
+XGBoost~\cite{xgboost} are trained on a random 70/30 split and with ten-fold
+cross-validation, and an ablation keeps every feature that alone reaches
+F1\,$>$\,30\,\% (plus features that matter only jointly) as ``effective''.
+
+% ===========================================================================
+\section{Proposed Method}
+\label{sec:method}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_overview.pdf}
+\caption{Overview. Top (blue): the base pipeline of~\cite{he2024}, re-implemented on raw captures. Bottom (orange): the contributions of this work---the measured cost model, the Cost-Aware Group Selection (CAGS) search and the confidence-gated GroupCascade.}
+\label{fig:overview}
+\end{figure*}
+
+Fig.~\ref{fig:overview} shows the complete pipeline. The upper half
+reproduces~\cite{he2024}; the lower half adds the cost model, the CAGS search
+and the cascade.
+
+\subsection{Parsing and Ground Truth}
+The parser memory-maps a libpcap file and walks only the 16-byte record
+headers in a Python loop; all IPv4, TCP, UDP and ICMP fields are then gathered
+with vectorised NumPy indexing. Non-first IP fragments inherit the ports of the
+first fragment with the same source, destination, protocol and IP
+identifier. This matters for the fragmented UDP floods of Mirai: in IoT-23
+capture 34-1, 38\,326 packets are fragments, and without reassembly only
+79\,\% of that capture's packets could be attributed to a labelled
+connection. A light signature check of the first payload bytes recognises
+HTTP, TLS, SSH, Telnet and DNS, comparable to the protocol identification
+of~\cite{he2024}.
+
+IoT-23 ships Zeek~\cite{paxson1999} connection logs with labels. Each packet
+is assigned to its Zeek connection by a direction-free 5-tuple key and an
+as-of join on time, so that sessions and labels are exactly those released
+with the dataset. MedBIoT has no per-flow labels; a label-free sessioniser
+starts a new session after an idle gap of more than 60\,s or a new SYN after
+FIN/RST, and the label of the capture file is used. In both cases the
+originator is the sender of the first packet, unless that packet is a SYN-ACK.
+
+\subsection{Feature Groups}
+\label{sec:groups}
+Table~\ref{tab:groups} lists the eight groups. Groups B, F, S, C and P follow
+the protocol-role grouping of~\cite{he2024}. We add three groups:
+\begin{itemize}
+\item \textbf{T (timing):} inter-arrival statistics, forward inter-arrival
+time, latency of the first response and the number of direction changes;
+\item \textbf{Z (size and header shape):} per-direction packet-length
+statistics, initial TCP window sizes, TCP header length and responder TTL;
+\item \textbf{H (causal host context):} statistics of the originating host
+over the previous $W{=}60$\,s---number of connections, distinct destinations
+and ports, protocol shares and their Shannon entropy~\cite{shannon}, and the
+share of earlier connections to the same port or host.
+\end{itemize}
+Group H uses only connections that \emph{started before} the current one, so
+it is available at the first packet and cannot see the future. It realises
+the future-work direction of~\cite{he2024} of relating features of different
+protocols. All packet-level groups can be computed on the first $n$ packets
+of a session, $n\in\{1,2,3,5,8,\text{full}\}$.
+
+\begin{table}[!t]
+\centering
+\caption{Feature Groups. B--P Follow~\cite{he2024}; T, Z and H Are New. Identifier-Like Features Are Marked $\ddagger$}
+\label{tab:groups}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c p{6.1cm}@{}}
+\toprule
+Group & \# & Features \\
+\midrule
+B basic & 6 & protocol, originator/responder port$^\ddagger$, port class$^\ddagger$, first TTL$^\ddagger$, application signature \\
+F flags & 18 & per direction: SYN, SYN-ACK, ACK, PSH, FIN, FIN-ACK, RST, RST-ACK and URG counts \\
+S status & 5 & connection state (S0, REJ, S1, SF, RSTO, RSTR, SH, OTH, UDP/ICMP one- or two-way), handshake, response seen, FIN/RST close \\
+C comm. & 7 & duration (F29), bytes and packets per direction (F30--F33), packet and byte ratios \\
+P payload & 7 & payload bytes per direction, payload packets, length, entropy, printable share and direction of the first payload \\
+\midrule
+T timing & 7 & inter-arrival mean/std/min/max, forward inter-arrival time, first-response latency, direction switches \\
+Z size & 11 & length mean/std/min/max per direction, initial TCP windows, TCP header length, responder TTL$^\ddagger$ \\
+H host & 10 & past 60\,s of the originator: connections, destinations, ports, TCP/UDP/ICMP shares, protocol entropy, same-port and same-host shares, gap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Measured Acquisition Cost}
+\label{sec:cost}
+Each group is implemented as an independent incremental state machine in an
+online extractor. Running the extractor with one group at a time over
+$7.9\times10^{5}$ real packets yields the marginal cost $c_g$ per packet of
+every group (Table~\ref{tab:cost}); H is updated once per new flow and costs
+$c_H$ per flow. The online extractor reproduces the offline features exactly
+for $n\in\{1,3,8,\text{full}\}$ (a unit test on real traffic). A stage that
+uses group set $S$ on the first $n$ packets of a flow with $L$ packets costs
+\begin{equation}
+c(S,n,L)=\Big(c_{\mathrm{ft}}+\!\!\sum_{g\in S\setminus\{H\}}\!\! c_g\Big)\min(n,L)+[H\!\in\! S]\,c_H+c_{\mathrm{m}},
+\label{eq:cost}
+\end{equation}
+where $c_{\mathrm{ft}}$ is the flow-table cost per packet and $c_{\mathrm{m}}$
+the measured inference time of the stage model. The stage can decide only
+after the $n$-th packet has arrived, that is, after a delay $t_n$.
+
+\begin{table}[!t]
+\centering
+\caption{Measured Extraction Cost per Feature Group}
+\label{tab:cost}
+\begin{tabular}{@{}lcc@{\hspace{14pt}}lcc@{}}
+\toprule
+Group & $\mu$s/pkt & Source & Group & $\mu$s/pkt & Source \\
+\midrule
+B basic & 0.37 & \cite{he2024} & P payload & 2.43 & \cite{he2024} \\
+F flags & 1.21 & \cite{he2024} & T timing & 1.24 & new \\
+S status & 1.05 & \cite{he2024} & Z size & 1.72 & new \\
+C comm. & 0.89 & \cite{he2024} & H host & 17.2$^\ast$ & new \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\ast$\,$\mu$s per flow. Shared: header decoding 3.33, flow table 1.09\,$\mu$s/pkt.}
+\end{tabular}
+\end{table}
+
+\subsection{Cost-Aware Group Selection (CAGS)}
+Instead of the per-feature F1 rule of~\cite{he2024}, CAGS searches over
+(depth, group set) states (Algorithm~\ref{alg:cags}). Starting from the empty
+state, it repeatedly applies the move---\emph{add one group at the current
+depth} or \emph{deepen to the next packet depth}---with the largest gain
+\begin{equation}
+\Delta(S',n') = \frac{F_1^{\mathrm{val}}(S',n')-F_1^{\mathrm{val}}(S,n)}{\bar c(S',n')-\bar c(S,n)},
+\label{eq:gain}
+\end{equation}
+the improvement in validation macro-F1 per microsecond of mean cost. The
+visited states form a nested path $(S_1,n_1)\rightarrow(S_2,n_2)\rightarrow
+\dots$ with $S_i\subseteq S_{i+1}$ and $n_i\le n_{i+1}$. States that improve
+F1 become cascade stages until the best F1 of the path is reached (at most six
+stages). Each step fits at most $|G|+1$ light XGBoost~\cite{xgboost} models;
+the base-paper ablation instead fits one model per feature.
+
+\begin{algorithm}[!t]
+\caption{CAGS and Threshold Tuning}
+\label{alg:cags}
+\begin{algorithmic}[1]
+\Require groups $G$, depths $D$, cost model $c$, training data $\mathcal{T}$
+\State split $\mathcal{T}$ into fit part $\mathcal{F}$ and temporal validation part $\mathcal{V}$ (latest 25\,\% per capture and class)
+\State $(S,n)\gets(\emptyset,d_1)$; \ path $\gets[\,]$
+\While{a move is possible}
+  \State $\mathcal{M}\gets\{(S\cup\{g\},n): g\notin S\}\cup\{(S,\mathrm{next}(n))\}$
+  \State train a light model on $\mathcal{F}$ for every $m\in\mathcal{M}$; score on $\mathcal{V}$
+  \State $(S,n)\gets\arg\max_{m\in\mathcal{M}}\Delta(m)$ \Comment{Eq.~(\ref{eq:gain})}
+  \State append $(S,n)$ to path
+\EndWhile
+\State stages $\gets$ F1-improving states of path, truncated at its best F1
+\For{$(\tau_b,\tau_m)$ on a grid}
+  \State run the cascade on $\mathcal{V}$; record macro-F1, FPR and mean cost
+\EndFor
+\State choose the cheapest $(\tau_b,\tau_m)$ with F1 $\ge F1_{\mathrm{last}}-\delta$ and FPR $\le$ FPR$_{\mathrm{last}}+\epsilon$
+\State refit all stage models on $\mathcal{T}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Asymmetric Confidence Gating}
+A flow leaves the cascade at the first stage whose largest class probability
+is at least $\tau_b$ when the stage predicts \emph{Benign}, or at least
+$\tau_m$ when it predicts an attack; the last stage always decides. A strict
+$\tau_m$ prevents cheap early stages from raising false alarms. Headers of
+undecided flows are buffered, so a newly activated group is computed once
+over the first $n_{i+1}$ packets. The pair $(\tau_b,\tau_m)$ is the cheapest
+setting whose validation macro-F1 is within $\delta{=}0.003$ of the last stage
+and whose false-positive rate (FPR) exceeds that of the last stage by at most
+$\epsilon{=}0.2$ points. Because validation uses the latest part of the
+training period, the thresholds are tuned under the same kind of drift they
+will face~\cite{gama2014}.
+
+% ===========================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets}
+Table~\ref{tab:data} summarises the data; the appendix lists every capture.
+\emph{IoT-23}~\cite{iot23} contains labelled captures of real IoT malware and
+of benign IoT devices, recorded by the Stratosphere Laboratory. We use ten
+captures: three benign devices (Philips Hue, Amazon Echo, Somfy lock) and
+seven malware captures (Hide\&Seek, Muhstik, Hakai, two Torii, Mirai and a
+Trojan). Their labels give five classes: Benign, PortScan, C\&C, DDoS and
+Attack. \emph{MedBIoT}~\cite{medbiot}, one of the datasets of~\cite{he2024},
+was recorded in a network of 83 physical and emulated devices infected with
+Mirai, BashLite and Torii. We use its 33 fine-grained captures, with six
+classes: Benign, Mirai-C\&C, Mirai-Spread, BashLite-C\&C, BashLite-Spread and
+Torii. Following the cap of 10\,000 samples per attack in~\cite{he2024}, each
+(capture, class) pair is limited to 20\,000 sessions for IoT-23 and 5\,000 for
+MedBIoT, which yields 116\,538 and 109\,252 sessions.
+
+\begin{table}[!t]
+\centering
+\caption{Datasets (Raw Public PCAPs)}
+\label{tab:data}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Dataset & Captures & PCAP & Packets & Sessions & Used \\
+\midrule
+IoT-23~\cite{iot23} & 10 & 731\,MB & 3.0\,M & 1.21\,M & 116\,538 \\
+MedBIoT~\cite{medbiot} & 33 & 1.9\,GB & 7.5\,M & 1.38\,M & 109\,252 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocols}
+We use four protocols. (i) \emph{Random}: the stratified random 70/30 split
+and ten-fold cross-validation of~\cite{he2024}. (ii) \emph{De-duplicated}: the
+random split with every test session removed whose feature vector also occurs
+in the training set. (iii) \emph{Temporal}: within every (capture, class), the
+latest 30\,\% of sessions form the test set, so that no test session precedes
+a training session of its own capture and class~\cite{tesseract}. (iv)
+\emph{Leave-one-out}: binary detection on an unseen capture (IoT-23) or device
+(MedBIoT). Feature selection, CAGS and threshold tuning use training data
+only. Identifier-like features (ports, port class, TTLs) are audited by
+removing them and by training on them alone.
+
+\subsection{Models and Metrics}
+We train DT~\cite{cart}, RF with 100 trees~\cite{breiman2001},
+KNN with $k{=}5$ on standardised features~\cite{knn} and XGBoost with 200
+trees~\cite{xgboost}, as in~\cite{he2024}, and a two-layer MLP as a neural
+baseline, using scikit-learn~\cite{sklearn}. Because the classes are
+imbalanced, we report macro-F1, the unweighted mean of per-class F1, besides
+the weighted F1 of~\cite{he2024}:
+\begin{equation}
+\mathrm{F1}_{\mathrm{macro}}=\frac{1}{|K|}\sum_{k\in K}\frac{2P_kR_k}{P_k+R_k},
+\qquad \mathrm{FPR}=\frac{FP}{FP+TN},
+\end{equation}
+where $P_k$ and $R_k$ are precision and recall of class $k$, and FPR is the
+share of benign sessions classified as an attack. Results are means over five
+seeds; paired differences are tested with the exact McNemar
+test~\cite{mcnemar}. Attributions are computed with TreeSHAP~\cite{shap,treeshap}.
+Costs were measured on one core of a Windows laptop (16 logical cores,
+16\,GB RAM) with Python~3.14, scikit-learn~1.9 and XGBoost~3.4.
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Reproduction of the Base Method}
+With the five groups of~\cite{he2024}, the random split and ten-fold
+cross-validation, DT, RF and XGBoost reach 0.9994--0.9997 macro-F1 on IoT-23
+and 0.989--0.995 on MedBIoT (Table~\ref{tab:e1}). These values agree with the
+more than 99.5\,\% reported in~\cite{he2024}, and the MLP is again the weakest
+model on IoT-23 (0.942), consistent with~\cite{he2024,grinsztajn2022}.
+
+\begin{table}[!t]
+\centering
+\caption{Base-Paper Protocol: Groups B--P, Random 70/30 Split, Mean$\pm$Std over Five Seeds}
+\label{tab:e1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{IoT-23} & \multicolumn{2}{c}{MedBIoT} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Model & F1 (w) & F1 (macro) & F1 (w) & F1 (macro) \\
+\midrule
+DT  & .9996$\pm$.0002 & .9996$\pm$.0002 & .9988$\pm$.0002 & .9887$\pm$.0039 \\
+RF  & .9991$\pm$.0002 & .9994$\pm$.0001 & .9992$\pm$.0001 & .9943$\pm$.0032 \\
+KNN & .9957$\pm$.0002 & .9965$\pm$.0002 & .9976$\pm$.0002 & .9925$\pm$.0031 \\
+XGB & .9997$\pm$.0001 & .9997$\pm$.0001 & .9992$\pm$.0001 & .9948$\pm$.0017 \\
+MLP & .9441$\pm$.0031 & .9423$\pm$.0024 & .9964$\pm$.0006 & .9907$\pm$.0032 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shortcuts and Leakage}
+\textbf{The F1\,$>$\,30\,\% rule selects little.} Applied as in~\cite{he2024},
+the ablation keeps 28 of the 43 base features on IoT-23 and 34 on MedBIoT,
+including every port and TTL field: when one class holds a third of the data,
+a single feature easily exceeds 30\,\% weighted F1. The kept set scores like
+the full set (0.999 macro-F1 on IoT-23), while the rejected features reach
+only 0.37 (IoT-23) and 0.17 (MedBIoT).
+
+\textbf{Identifiers alone almost solve the random split.} Two ports, the port
+class and two TTL values reach 0.984 macro-F1 on IoT-23 under the random split
+but only 0.796 under the temporal split (Table~\ref{tab:e3},
+Fig.~\ref{fig:audit}); on MedBIoT the values are 0.948 and 0.897. On IoT-23,
+26\,\% of the random-split test sessions have an exact duplicate in the
+training set (75\,\% once identifiers are removed). Without identifiers, the
+groups of~\cite{he2024} fall from 0.999 to 0.876 on IoT-23, whereas all eight
+groups keep 0.998 (random) and 0.993 (temporal). On MedBIoT the base groups
+are less dependent on identifiers (0.990 without them, temporal).
+
+\begin{table}[!t]
+\centering
+\caption{Macro-F1 of RF under Three Protocols (IoT-23, Five Seeds) and Share of Duplicated Test Vectors}
+\label{tab:e3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Features & Random & Dedup. & Temporal & Dup. \\
+\midrule
+Base groups B--P~\cite{he2024} & 0.9994 & 0.9978 & 0.9694 & 0.26 \\
+Base groups, no identifiers & 0.8758 & 0.9204 & 0.8723 & 0.75 \\
+All groups (ours) & 0.9993 & 0.9993 & 0.9943 & 0.01 \\
+All groups, no identifiers & 0.9982 & 0.9981 & 0.9933 & 0.04 \\
+Identifiers only & 0.9842 & -- & 0.7955 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_protocol_audit.pdf}
+\caption{IoT-23: macro-F1 of RF under the random split of~\cite{he2024}, the de-duplicated split and the temporal split. IDs: ports, port class and TTLs.}
+\label{fig:audit}
+\end{figure}
+
+\textbf{Unseen malware families remain hard.} In leave-one-capture-out binary
+detection on IoT-23 (Fig.~\ref{fig:loco}), every feature set misses part of an
+unseen family: mean detection rates lie between 0.47 and 0.73, and the Mirai
+capture, whose flooding behaviour appears in no other capture, is detected at
+most 25\,\% of the time. Identifiers generalise worst (0.47), and removing them
+from the base groups \emph{raises} detection of unseen families from 0.53 to
+0.73. On MedBIoT, where the held-out unit is a device and all botnets occur on
+every device, all feature sets detect at least 98\,\% of the attacks.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_loco.pdf}
+\caption{IoT-23: detection rate on a held-out malware capture (binary XGBoost, mean of three seeds). ``No IDs'': identifiers removed.}
+\label{fig:loco}
+\end{figure}
+
+\subsection{Early Detection}
+Fig.~\ref{fig:depth} reports macro-F1 per group and packet depth under the
+temporal split. The base groups reach 0.775 at the first packet and need two
+packets to reach 0.983. With all groups, \textbf{0.971 is reached at the first
+packet} and 0.990 at the second; most of this comes from H, which alone scores
+0.971 and is available before any reply arrives. The payload group P carries
+no information in the first three packets of most TCP sessions but is the most
+expensive group per packet (Table~\ref{tab:cost}), so a cascade should defer
+it. MedBIoT shows the same pattern (0.873 for the base groups and 0.989 for all
+groups at the first packet).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_depth_heatmap.pdf}
+\caption{IoT-23: macro-F1 per feature group and number of observed packets (temporal split, XGBoost). $^\ast$\,Added in this work; H is computed at the first packet of a flow.}
+\label{fig:depth}
+\end{figure}
+
+\begin{table*}[!t]
+\centering
+\caption{GroupCascade versus Baselines (Temporal Split, Mean$\pm$Std over Five Seeds). Extraction: Mean Feature-Extraction Cost per Flow; Delay: Mean Time from a Flow's First Packet to Its Decision}
+\label{tab:e6}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{\hspace{14pt}}cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{IoT-23} & \multicolumn{4}{c}{MedBIoT} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method & F1 (macro) & FPR & Extraction ($\mu$s) & Delay (s) & F1 (macro) & FPR & Extraction ($\mu$s) & Delay (s) \\
+\midrule
+Base method: RF, groups B--P~\cite{he2024} & 0.9694$\pm$0.0001 & 0.46\,\% & 58.7 & 8.09 & 0.9955$\pm$0.0003 & 0.20\,\% & 93.8 & 26.13 \\
+Base method: RF, effective features & 0.9695$\pm$0.0001 & 0.46\,\% & 58.7 & 8.09 & 0.9958$\pm$0.0002 & 0.19\,\% & 93.8 & 26.13 \\
+Groups B--P, XGBoost & 0.9951$\pm$0.0000 & 0.09\,\% & 58.7 & 8.09 & 0.9929$\pm$0.0000 & 0.22\,\% & 93.8 & 26.13 \\
+All groups, XGBoost (monolithic) & 0.9950$\pm$0.0000 & 0.13\,\% & 100.5 & 8.09 & 0.9959$\pm$0.0000 & 0.12\,\% & 150.4 & 26.13 \\
+Static model, same extraction budget & 0.9023$\pm$0.1024 & 4.58\,\% & 11.5 & 0.23 & 0.9416$\pm$0.0549 & 0.32\,\% & 4.4 & 0.13 \\
+\midrule
+\textbf{GroupCascade (CAGS)} & 0.9922$\pm$0.0009 & 0.16\,\% & \textbf{17.5} & \textbf{3.22} & 0.9891$\pm$0.0021 & 0.11\,\% & \textbf{5.6} & \textbf{0.29} \\
+\quad Ablation: depth-only cascade & 0.9934$\pm$0.0000 & 0.03\,\% & 62.1 & 5.70 & 0.9967$\pm$0.0000 & 0.10\,\% & 33.1 & 0.002 \\
+\quad Ablation: group-only cascade & 0.9959$\pm$0.0010 & 0.50\,\% & 21.4 & 8.09 & 0.9889$\pm$0.0008 & 0.12\,\% & 43.3 & 26.13 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{iot23/fig_pareto_temporal.pdf}\\[-1pt]
+{\footnotesize (a) IoT-23}\\[5pt]
+\includegraphics[width=0.86\textwidth]{medbiot/fig_pareto_temporal.pdf}\\[-1pt]
+{\footnotesize (b) MedBIoT}
+\caption{Macro-F1 against feature-extraction cost (left panels) and against mean time to decision (right panels), temporal split, one marker per seed.}
+\label{fig:pareto}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Efficiency (Isolated Run, Temporal Split). Inference Is Batched, per Flow}
+\label{tab:eff}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Data & Method & Train & Size & Infer. & Total \\
+ & & (s) & (MB) & ($\mu$s) & ($\mu$s) \\
+\midrule
+\multirow{4}{*}{IoT-23}
+ & RF, groups B--P & 1.5 & 5.8 & 11.2 & 69.9 \\
+ & XGB, groups B--P & 4.5 & 1.2 & 3.7 & 62.4 \\
+ & XGB, all groups & 6.8 & 1.2 & 4.1 & 104.6 \\
+ & GroupCascade & 108.7 & 2.4 & 12.0 & \textbf{29.5} \\
+\midrule
+\multirow{4}{*}{MedBIoT}
+ & RF, groups B--P & 1.4 & 3.8 & 8.8 & 102.6 \\
+ & XGB, groups B--P & 5.8 & 1.9 & 6.0 & 99.8 \\
+ & XGB, all groups & 8.0 & 1.6 & 5.6 & 156.0 \\
+ & GroupCascade & 116.3 & 3.4 & 14.6 & \textbf{20.2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_shap_groups.pdf}
+\caption{IoT-23: share of mean $|$SHAP$|$ per feature group and class (XGBoost on all groups, temporal split).}
+\label{fig:shap}
+\end{figure}
+
+\subsection{GroupCascade}
+Table~\ref{tab:e6} and Fig.~\ref{fig:pareto} compare GroupCascade with the
+base models, a monolithic model on all groups, a static model limited to the
+cascade's extraction budget (the best single CAGS state within it), and two
+ablations: a \emph{depth-only} cascade (all groups, increasing depth) and a
+\emph{group-only} cascade (CAGS over groups on complete sessions).
+
+
+
+\textbf{Cost and delay.} On IoT-23, GroupCascade spends 17.5\,$\mu$s of
+feature extraction per flow, 3.4$\times$ less than the base groups and
+5.7$\times$ less than all groups, and decides after 3.2\,s on average instead
+of 8.1\,s. In every seed 61\,\% of the flows leave at the first stage, which
+uses only the basic header fields of the first packet, and the median flow is
+decided at its first packet. On MedBIoT the savings are larger: 5.6\,$\mu$s
+instead of 93.8--150.4\,$\mu$s (17--27$\times$) and 0.29\,s instead of
+26.1\,s (90$\times$), with 44--62\,\% of the flows decided at the first stage.
+
+\textbf{Accuracy.} GroupCascade stays within 0.3 (IoT-23) and 0.7 (MedBIoT)
+macro-F1 points of the best monolithic model, at an FPR of 0.16\,\% and
+0.11\,\%. On IoT-23 it is significantly more accurate than the RF of~\cite{he2024}
+(0.992 versus 0.969; McNemar $p<10^{-140}$ in every seed); on MedBIoT it is
+slightly less accurate (0.989 versus 0.996). The gap to the monolithic
+XGBoost is significant ($p<0.01$) in three of five IoT-23 seeds and in all
+MedBIoT seeds, so the savings are not free.
+
+\textbf{Adaptivity causes the savings.} A static model restricted to the
+cascade's extraction budget is much less accurate (0.902 and 0.942 macro-F1,
+up to 4.6\,\% FPR); GroupCascade is better in 19 of the 20 runs. The saving
+therefore comes from deciding easy flows early rather than from a cheaper
+fixed feature set.
+
+\textbf{Ablations.} Searching over groups on complete sessions (group-only)
+gives the best IoT-23 accuracy (0.996) at 21.4\,$\mu$s but does not reduce
+the delay. Increasing the depth with all groups (depth-only) gives the best
+MedBIoT accuracy (0.997) with a 2\,ms delay, but costs 2--6$\times$ more than
+CAGS. Searching both dimensions jointly, as CAGS does, gives the cheapest
+cascade on both datasets.
+
+\textbf{Validation under drift.} When the stages and thresholds were tuned on
+a random instead of a temporal validation split, early stages became
+over-confident on later traffic: F1 of the MedBIoT Mirai-C\&C class dropped to
+0.95 (macro-F1 0.9885), and the IoT-23 FPR rose from 0.15\,\% to 0.71\,\%.
+
+\subsection{Efficiency}
+Table~\ref{tab:eff} reports an isolated benchmark. Including model inference,
+GroupCascade costs 29.5\,$\mu$s (IoT-23) and 20.2\,$\mu$s (MedBIoT) per flow,
+2.1--3.5$\times$ and 4.9--7.7$\times$ less than the alternatives. The price is
+a longer, one-off offline training of about two minutes for the CAGS search
+(about 100 light model fits) and a model of 2.4--3.4\,MB, which is smaller
+than the 3.8--5.8\,MB random forest of~\cite{he2024}.
+
+
+\subsection{Attack Mechanisms}
+Summing TreeSHAP attributions~\cite{treeshap} per group (Fig.~\ref{fig:shap})
+reproduces the mechanistic reading of~\cite{he2024} without a manual ablation.
+DDoS is decided almost entirely by flags (99\,\% of the attribution), which
+reflects the URG/ACK/PSH flood pattern of Mirai~\cite{mirai}; port scans by the
+connection state (unanswered SYNs and rejections) together with the host
+context (many hosts, same port); and C\&C traffic by the host context, that is,
+the number and regularity of the bot's connections. On MedBIoT, BashLite C\&C
+is recognised by the printable first payload of its plain-text commands,
+BashLite and Mirai propagation by the number of distinct destinations, and
+Torii by its payload volume.
+
+
+\subsection{Session Merging}
+Keeping only the first session of each merged flow ($k{=}1$, as
+in~\cite{he2024}) removes 20\,\% of the IoT-23 sessions and lowers the
+temporal-split macro-F1 of RF from 0.970 to 0.955; on MedBIoT the effect is
+negligible because almost every 5-tuple occurs only once. All other
+experiments therefore keep every session.
+
+% ===========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+Most IoT attack sessions are short and stereotyped---single-SYN scans, flood
+packets and periodic beacons~\cite{kolias,mirai}---so a cheap first-packet
+stage can decide them safely, and only ambiguous flows pay for more groups and
+packets. This explains why extraction cost falls by 3.4--27$\times$ and the
+time to decision by 2.5--90$\times$, and why a static model with the same
+budget is clearly worse.
+
+The study has limitations. (i) Unseen malware families are detected only
+partially by every feature set; closed-world multi-class accuracy, including
+ours, overstates the ability to detect new attacks~\cite{sommer2010,tesseract}.
+(ii) Costs were measured with a Python reference extractor. A compiled
+implementation will be faster, but the cascade depends only on the ratios
+between group costs. (iii) MedBIoT labels are given per capture file, and the
+Torii class contains only about 120 sessions, so its per-class results are
+noisy. (iv) Bot-IoT and MQTT-IoT-IDS2020, also used in~\cite{he2024}, require
+registration and were not included; neither was a deployment on gateway
+hardware.
+
+% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+We re-implemented the feature-grouping IoT intrusion detection method of He
+\emph{et al.}~\cite{he2024} on raw public captures, confirmed its accuracy
+under its own protocol, and showed that this protocol rewards identifier
+shortcuts: two ports and two TTL values alone reach 0.98 macro-F1 on IoT-23.
+GroupCascade uses the semantic feature groups as priced resources, selects
+nested stages over groups and packet depth with CAGS, and lets each flow leave
+as soon as it is confidently classified. Under a temporal protocol it keeps
+the accuracy of full-session models within 0.3--0.7 macro-F1 points while
+reducing feature-extraction cost by 3.4--27$\times$ and deciding 44--62\,\% of
+the flows at their first packet. The added timing, size and host-context
+groups keep the accuracy when identifiers are removed. Future work concerns
+detection of unseen malware families, more datasets and an evaluation on
+gateway hardware.
+
+% ===========================================================================
+\section*{Acknowledgment}
+The authors thank the Stratosphere Laboratory (Czech Technical University in
+Prague) and Tallinn University of Technology for publishing the IoT-23 and
+MedBIoT captures. The authors used Claude (Anthropic) to assist with code
+development and with drafting and editing this manuscript, and reviewed the
+experiments, results and text, taking responsibility for the content.
+
+% ===========================================================================
+\FloatBarrier
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% ===========================================================================
+\appendices
+\section{IoT-23 Captures}
+Table~\ref{tab:captures} lists the IoT-23 captures (M: malware, H: benign
+device). ``Matched'' is the share of IPv4 packets attributed to a labelled Zeek
+connection. The MedBIoT data comprise 11 benign captures (509\,485 sessions) and
+22 malware captures: BashLite C\&C (4 captures, 52\,408 sessions), BashLite
+spreading (4, 755\,749), Mirai C\&C (4, 3\,544), Mirai spreading (4, 53\,712)
+and Torii (6, 124).
+
+\begin{table}[!h]
+\centering
+\caption{IoT-23 Captures Used}
+\label{tab:captures}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}llrrr>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+ID & Family & Packets & Sessions & Match & Main classes (sessions) \\
+\midrule
+H4-1 & Philips Hue & 21\,664 & 452 & 100.0 & Benign 452 \\
+H5-1 & Amazon Echo & 398\,312 & 1\,263 & 99.99 & Benign 1\,263 \\
+H7-1 & Somfy lock & 8\,276 & 30 & 99.98 & Benign 30 \\
+M1-1 & Hide\&Seek & 1\,686\,291 & 1\,008\,748 & 100.0 & PortScan 539\,465, Benign 469\,275 \\
+M3-1 & Muhstik & 496\,959 & 156\,103 & 100.0 & PortScan 145\,597, Attack 5\,962 \\
+M8-1 & Hakai & 23\,623 & 10\,403 & 100.0 & C\&C 8\,222, Benign 2\,181 \\
+M20-1 & Torii & 50\,156 & 3\,209 & 100.0 & Benign 3\,193, C\&C 16 \\
+M21-1 & Torii & 50\,277 & 3\,286 & 100.0 & Benign 3\,272, C\&C 14 \\
+M34-1 & Mirai & 233\,865 & 22\,958 & 100.0 & DDoS 14\,211, C\&C 6\,706 \\
+M42-1 & Trojan & 24\,484 & 4\,426 & 100.0 & Benign 4\,420 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility}
+The code, download scripts, result files and figures are available in the
+accompanying \texttt{iot-groupcascade} repository. The script
+\texttt{scripts/reproduce.sh} repeats the complete study, and twelve unit
+tests check the parser on hand-crafted packets, the causality of the host
+context, the temporal split, the cascade and the agreement of the online and
+offline extractors on real traffic.
+
+\end{document}

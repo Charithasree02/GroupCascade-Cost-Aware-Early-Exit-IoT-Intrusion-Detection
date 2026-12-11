@@ -1,0 +1,82 @@
+{
+  "n_sessions": 116538,
+  "classes": {
+    "Benign": 41270,
+    "PortScan": 40118,
+    "C&C": 14977,
+    "DDoS": 14211,
+    "Attack": 5962
+  },
+  "captures": {
+    "CTU-Honeypot-Capture-4-1": {
+      "Attack": 0,
+      "Benign": 452,
+      "C&C": 0,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-Honeypot-Capture-5-1": {
+      "Attack": 0,
+      "Benign": 1263,
+      "C&C": 0,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-Honeypot-Capture-7-1_Somfy-01": {
+      "Attack": 0,
+      "Benign": 30,
+      "C&C": 0,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-IoT-Malware-Capture-1-1": {
+      "Attack": 0,
+      "Benign": 20000,
+      "C&C": 8,
+      "DDoS": 0,
+      "PortScan": 20000
+    },
+    "CTU-IoT-Malware-Capture-20-1": {
+      "Attack": 0,
+      "Benign": 3193,
+      "C&C": 16,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-IoT-Malware-Capture-21-1": {
+      "Attack": 0,
+      "Benign": 3272,
+      "C&C": 14,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-IoT-Malware-Capture-3-1": {
+      "Attack": 5962,
+      "Benign": 4536,
+      "C&C": 8,
+      "DDoS": 0,
+      "PortScan": 20000
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "Attack": 0,
+      "Benign": 1923,
+      "C&C": 6706,
+      "DDoS": 14211,
+      "PortScan": 118
+    },
+    "CTU-IoT-Malware-Capture-42-1": {
+      "Attack": 0,
+      "Benign": 4420,
+      "C&C": 3,
+      "DDoS": 0,
+      "PortScan": 0
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "Attack": 0,
+      "Benign": 2181,
+      "C&C": 8222,
+      "DDoS": 0,
+      "PortScan": 0
+    }
+  }
+}

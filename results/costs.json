@@ -1,0 +1,45 @@
+{
+  "pcaps": [
+    "data/raw/iot23/CTU-IoT-Malware-Capture-34-1/capture.pcap",
+    "data/raw/iot23/CTU-IoT-Malware-Capture-3-1/capture.pcap",
+    "data/raw/iot23/CTU-Honeypot-Capture-5-1/capture.pcap",
+    "data/raw/iot23/CTU-IoT-Malware-Capture-1-1/capture.pcap"
+  ],
+  "packets": 789857,
+  "decode_us_per_pkt": 3.3282185256160424,
+  "flowtable_us_per_pkt": 1.0865208512634026,
+  "groups": {
+    "B": {
+      "us_per_pkt": 0.3708753609125254,
+      "us_per_flow": 2.944934252294963
+    },
+    "F": {
+      "us_per_pkt": 1.2130221039746496,
+      "us_per_flow": 9.631996943653538
+    },
+    "S": {
+      "us_per_pkt": 1.0531717766233373,
+      "us_per_flow": 8.362706087827522
+    },
+    "C": {
+      "us_per_pkt": 0.8918592858619121,
+      "us_per_flow": 7.081804929558391
+    },
+    "P": {
+      "us_per_pkt": 2.4255861504009633,
+      "us_per_flow": 19.260356683260152
+    },
+    "T": {
+      "us_per_pkt": 1.237836215891847,
+      "us_per_flow": 9.829033295557409
+    },
+    "Z": {
+      "us_per_pkt": 1.7195967118050814,
+      "us_per_flow": 13.654450498594844
+    },
+    "H": {
+      "us_per_pkt": 2.162201892206509,
+      "us_per_flow": 17.16895508256149
+    }
+  }
+}

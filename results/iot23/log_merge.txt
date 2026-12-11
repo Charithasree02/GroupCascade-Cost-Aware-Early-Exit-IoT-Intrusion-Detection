@@ -1,0 +1,11 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== merge ===
+  E8 k=1 random (paper): n=92830 f1m=0.9940
+  E8 k=1 temporal: n=92830 f1m=0.9552
+  E8 k=2 random (paper): n=98196 f1m=0.9973
+  E8 k=2 temporal: n=98196 f1m=0.9390
+  E8 k=3 random (paper): n=100369 f1m=0.9964
+  E8 k=3 temporal: n=100369 f1m=0.9267
+  E8 k=None random (paper): n=116538 f1m=0.9992
+  E8 k=None temporal: n=116538 f1m=0.9695
+done in 74s

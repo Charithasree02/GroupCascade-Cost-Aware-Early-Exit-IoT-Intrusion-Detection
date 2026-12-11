@@ -1,0 +1,10 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== ablation ===
+  E2 group B: groupF1=0.964 effective=['proto', 'orig_port', 'resp_port', 'resp_port_class', 'ttl_first', 'app_first']
+  E2 group F: groupF1=0.820 effective=['fwd_syn', 'fwd_synack', 'fwd_ack', 'fwd_psh', 'fwd_urg', 'bwd_ack']
+  E2 group S: groupF1=0.810 effective=['state', 'resp_seen']
+  E2 group C: groupF1=0.882 effective=['duration', 'fwd_pkts', 'bwd_pkts', 'fwd_bytes', 'bwd_bytes', 'pkt_ratio', 'byte_ratio']
+  E2 group P: groupF1=0.804 effective=['fwd_payload', 'bwd_payload', 'payload_pkts', 'first_payload_len', 'first_payload_ent', 'first_payload_print', 'first_payload_dir']
+  E2 effective set (28): ['proto', 'orig_port', 'resp_port', 'resp_port_class', 'ttl_first', 'app_first', 'fwd_syn', 'fwd_synack', 'fwd_ack', 'fwd_psh', 'fwd_urg', 'bwd_ack', 'state', 'resp_seen', 'duration', 'fwd_pkts', 'bwd_pkts', 'fwd_bytes', 'bwd_bytes', 'pkt_ratio', 'byte_ratio', 'fwd_payload', 'bwd_payload', 'payload_pkts', 'first_payload_len', 'first_payload_ent', 'first_payload_print', 'first_payload_dir']
+  E2 test F1m effective=0.9991 control=0.3746
+done in 108s

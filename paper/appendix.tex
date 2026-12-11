@@ -1,0 +1,120 @@
+% ---------------------------------------------------------------------------
+\appendices
+\section{Datasets in detail}
+Tables~\ref{tab:capiot} and~\ref{tab:capmed} list every capture used. IoT-23 captures are named
+by their scenario number (M = malware, H = honeypot/benign device); ``Matched'' is the share of
+IPv4 packets attributed to a labelled Zeek connection. MedBIoT labels are per file, so every
+packet of a file belongs to its class.
+\begin{table*}[t]
+\centering
+\caption{IoT-23 captures (Stratosphere Lab~\cite{iot23}).}
+\label{tab:capiot}
+\footnotesize
+\begin{tabular}{llrrrrp{7.2cm}}
+\toprule
+Capture & Family / device & MB & Packets & Sessions & Matched \% & Sessions per class \\
+\midrule
+H4-1 & Benign-PhilipsHue & 4.6 & 21,664 & 452 & 100.00 & Benign 452 \\
+H5-1 & Benign-AmazonEcho & 381.4 & 398,312 & 1,263 & 99.99 & Benign 1,263 \\
+H7-1 & Benign-SomfyLock & 2.1 & 8,276 & 30 & 99.98 & Benign 30 \\
+M1-1 & HideAndSeek & 145.9 & 1,686,291 & 1,008,748 & 100.00 & PortScan 539,465, Benign 469,275, C\&C 8 \\
+M20-1 & Torii & 4.1 & 50,156 & 3,209 & 100.00 & Benign 3,193, C\&C 16 \\
+M21-1 & Torii & 4.1 & 50,277 & 3,286 & 100.00 & Benign 3,272, C\&C 14 \\
+M3-1 & Muhstik & 57.9 & 496,959 & 156,103 & 100.00 & PortScan 145,597, Attack 5,962, Benign 4,536, C\&C 8 \\
+M34-1 & Mirai & 126.3 & 233,865 & 22,958 & 100.00 & DDoS 14,211, C\&C 6,706, Benign 1,923, PortScan 118 \\
+M42-1 & Trojan & 2.9 & 24,484 & 4,426 & 100.00 & Benign 4,420, FileDownload 3, C\&C 3 \\
+M8-1 & Hakai & 2.1 & 23,623 & 10,403 & 100.00 & C\&C 8,222, Benign 2,181 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[t]
+\centering
+\caption{MedBIoT fine-grained captures~\cite{medbiot}.}
+\label{tab:capmed}
+\footnotesize
+\begin{tabular}{llrrrrp{7.2cm}}
+\toprule
+Capture & Family / device & MB & Packets & Sessions & Matched \% & Sessions per class \\
+\midrule
+bashlite\_leg\_light & Benign & 683.6 & 976,965 & 116,967 & 100.00 & Benign 116,967 \\
+bashlite\_mal\_CC\_fan & BashLite & 66.0 & 188,852 & 16,529 & 100.00 & BashLite-C\&C 16,529 \\
+bashlite\_mal\_CC\_light & BashLite & 64.2 & 167,284 & 13,742 & 100.00 & BashLite-C\&C 13,742 \\
+bashlite\_mal\_CC\_lock & BashLite & 67.4 & 157,140 & 12,511 & 100.00 & BashLite-C\&C 12,511 \\
+bashlite\_mal\_CC\_switch & BashLite & 38.4 & 114,222 & 9,626 & 100.00 & BashLite-C\&C 9,626 \\
+bashlite\_mal\_spread\_fan & BashLite & 92.8 & 1,032,603 & 237,934 & 100.00 & BashLite-Spread 237,934 \\
+bashlite\_mal\_spread\_light & BashLite & 80.9 & 900,134 & 208,408 & 100.00 & BashLite-Spread 208,408 \\
+bashlite\_mal\_spread\_lock & BashLite & 68.5 & 761,798 & 173,660 & 100.00 & BashLite-Spread 173,660 \\
+bashlite\_mal\_spread\_switch & BashLite & 53.0 & 589,857 & 135,747 & 100.00 & BashLite-Spread 135,747 \\
+mirai\_leg\_fan & Benign & 24.5 & 293,098 & 97,069 & 100.00 & Benign 97,069 \\
+mirai\_leg\_light & Benign & 22.1 & 263,844 & 87,271 & 100.00 & Benign 87,271 \\
+mirai\_leg\_lock & Benign & 22.1 & 264,178 & 87,229 & 100.00 & Benign 87,229 \\
+mirai\_leg\_switch & Benign & 18.4 & 219,555 & 72,721 & 100.00 & Benign 72,721 \\
+mirai\_mal\_CC\_fan & Mirai & 125.7 & 296,642 & 1,918 & 100.00 & Mirai-C\&C 1,918 \\
+mirai\_mal\_CC\_light & Mirai & 69.8 & 93,176 & 542 & 100.00 & Mirai-C\&C 542 \\
+mirai\_mal\_CC\_lock & Mirai & 42.0 & 56,784 & 355 & 100.00 & Mirai-C\&C 355 \\
+mirai\_mal\_CC\_switch & Mirai & 73.6 & 106,022 & 729 & 100.00 & Mirai-C\&C 729 \\
+mirai\_mal\_spread\_fan & Mirai & 29.6 & 119,827 & 19,252 & 100.00 & Mirai-Spread 19,252 \\
+mirai\_mal\_spread\_light & Mirai & 6.1 & 71,235 & 6,934 & 100.00 & Mirai-Spread 6,934 \\
+mirai\_mal\_spread\_lock & Mirai & 7.9 & 92,949 & 8,774 & 100.00 & Mirai-Spread 8,774 \\
+mirai\_mal\_spread\_switch & Mirai & 75.1 & 162,633 & 18,752 & 100.00 & Mirai-Spread 18,752 \\
+torii\_leg\_fan & Benign & 7.9 & 76,944 & 24,867 & 100.00 & Benign 24,867 \\
+torii\_leg\_light & Benign & 2.2 & 21,876 & 7,099 & 100.00 & Benign 7,099 \\
+torii\_leg\_lock & Benign & 1.1 & 10,904 & 3,551 & 100.00 & Benign 3,551 \\
+torii\_leg\_raspberry1 & Benign & 126.7 & 129,550 & 1,889 & 100.00 & Benign 1,889 \\
+torii\_leg\_raspberry2 & Benign & 4.1 & 4,713 & 144 & 100.00 & Benign 144 \\
+torii\_leg\_switch & Benign & 3.3 & 32,900 & 10,678 & 100.00 & Benign 10,678 \\
+torii\_mal\_fan & Torii & 10.8 & 137,476 & 43 & 100.00 & Torii 43 \\
+torii\_mal\_light & Torii & 0.0 & 350 & 2 & 100.00 & Torii 2 \\
+torii\_mal\_lock & Torii & 0.0 & 157 & 1 & 100.00 & Torii 1 \\
+torii\_mal\_raspberry1 & Torii & 3.7 & 46,222 & 19 & 100.00 & Torii 19 \\
+torii\_mal\_raspberry2 & Torii & 0.2 & 2,638 & 19 & 100.00 & Torii 19 \\
+torii\_mal\_switch & Torii & 10.8 & 137,413 & 40 & 100.00 & Torii 40 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Settings}
+\textbf{Sampling.} At most 20\,000 (IoT-23) / 5\,000 (MedBIoT) sessions per (capture, class);
+classes with fewer than 200 / 100 sessions are dropped (IoT-23: C\&C of a few captures is kept
+because the class is large overall; FileDownload with 3 sessions is dropped).
+\textbf{Models.} DT: scikit-learn defaults; RF: 100 trees; KNN: $k{=}5$ on z-scored features (Eq.~6
+of~\cite{he2024}); XGB: 200 trees, depth 6, learning rate 0.1; MLP: 128--64 ReLU units, Adam, early
+stopping. Cascade stages and CAGS use a light XGB (60 trees, depth 5, learning rate 0.2).
+\textbf{GroupCascade.} Depths $\{1,2,3,5,8,\text{full}\}$, at most six stages, $\delta{=}0.003$,
+FPR slack 0.2 points, threshold grid $\{0.50,0.55,\dots,0.95,0.97,0.98,0.99,0.995,0.999\}$ for
+$\tau_b$ and $\tau_m$ independently, validation = latest 25\,\% of each (capture, class) of the
+training data, CAGS search on at most 30\,000 training rows.
+\textbf{Host context.} Window $W{=}60$\,s; sessioniser idle timeout 60\,s (MedBIoT).
+\textbf{Hardware.} One Windows 11 laptop (16 logical cores, 16\,GB RAM), Python 3.14,
+scikit-learn 1.9, XGBoost 3.4; costs measured on a single core.
+
+\section{MedBIoT figures}
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{medbiot/fig_depth_heatmap.pdf}\\[2pt]
+{\footnotesize (a) Macro-F1 per group and packet depth}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{medbiot/fig_shap_groups.pdf}\\[2pt]
+{\footnotesize (b) Share of mean $|$SHAP$|$ per group and class}
+\end{minipage}
+\caption{MedBIoT counterparts of Figs.~\ref{fig:depth} and~\ref{fig:shap} (temporal split).}
+\label{fig:medbiot}
+\end{figure*}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{medbiot/fig_protocol_audit.pdf}
+\caption{MedBIoT counterpart of Fig.~\ref{fig:audit}: macro-F1 (RF) under the three evaluation protocols.}
+\label{fig:auditmed}
+\end{figure}
+Fig.~\ref{fig:medbiot} and Fig.~\ref{fig:auditmed} repeat the depth, attribution and protocol
+analyses on MedBIoT.
+
+\section{Reproducibility}
+All code, the dataset download scripts and every result file are in the accompanying
+repository (\texttt{iot-groupcascade}). \texttt{scripts/reproduce.sh} re-runs the whole study:
+download, parsing, cost measurement, experiments E1--E8, figures, tables and this paper's
+Word version. Twelve unit tests check the parser on hand-crafted packets, the causality of the
+host context, the temporal split, the cascade, and that the online and offline extractors produce
+identical features on real traffic.

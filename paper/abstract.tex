@@ -1,0 +1,24 @@
+\begin{abstract}
+Feature-grouping intrusion detection for the Internet of Things classifies
+sessions with interpretable, protocol-header features grouped by their role in
+the protocol, and reports accuracies above 99.5\,\%. We re-implement such a
+method on raw public captures (IoT-23 and MedBIoT; 2.6\,GB, 10.5\,M packets)
+and extend it in three ways. First, we turn the feature groups from an
+after-the-fact explanation into an inference-time resource:
+\emph{GroupCascade} measures the acquisition cost of every group with an
+online extractor, uses Cost-Aware Group Selection (CAGS) to build nested
+stages over feature groups and packet depth, and lets each flow leave as
+soon as an asymmetrically gated stage is confident. Second, we add timing,
+size and a causal cross-flow host-context group. Third, we complement the
+usual random split with de-duplicated, temporal and leave-one-capture-out
+protocols. The original pipeline reproduces under its own protocol
+(0.999 macro-F1), but port and TTL identifiers alone reach 0.984 there and
+fall to 0.796 on a temporal split; without identifiers the original groups
+drop to 0.87 while the extended groups keep 0.993. Under the temporal
+protocol GroupCascade reduces per-flow feature-extraction cost 3.4--27$\times$
+and mean time to decision 2.5--90$\times$, decides 44--62\,\% of flows at
+the first packet, keeps macro-F1 within 0.3--0.7 points of full-session
+models with 0.11--0.16\,\% false positives, and outperforms a static model
+with the same budget in 19 of 20 runs. Detection of entirely unseen malware
+families remains limited for all feature sets.
+\end{abstract}

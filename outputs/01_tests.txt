@@ -1,0 +1,13 @@
+tests/test_consistency.py::test_stream_matches_vectorised[1] PASSED      [  8%]
+tests/test_consistency.py::test_stream_matches_vectorised[3] PASSED      [ 16%]
+tests/test_consistency.py::test_stream_matches_vectorised[8] PASSED      [ 25%]
+tests/test_consistency.py::test_stream_matches_vectorised[None] PASSED   [ 33%]
+tests/test_core.py::test_parser_fields PASSED                            [ 41%]
+tests/test_core.py::test_session_features_and_states PASSED              [ 50%]
+tests/test_core.py::test_depth_truncation PASSED                         [ 58%]
+tests/test_core.py::test_ip_fragments_inherit_ports PASSED               [ 66%]
+tests/test_core.py::test_host_context_is_causal PASSED                   [ 75%]
+tests/test_core.py::test_merge_sessions_keeps_first_k PASSED             [ 83%]
+tests/test_core.py::test_temporal_split_never_trains_on_future PASSED    [ 91%]
+tests/test_core.py::test_cascade_exits_early_when_confident PASSED       [100%]
+======================= 12 passed in 131.27s (0:02:11) ========================

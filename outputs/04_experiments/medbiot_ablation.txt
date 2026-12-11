@@ -1,0 +1,10 @@
+[medbiot] 109252 sessions; classes {'Benign': 45584, 'BashLite-C&C': 20000, 'BashLite-Spread': 20000, 'Mirai-Spread': 20000, 'Mirai-C&C': 3544, 'Torii': 124}
+=== ablation ===
+  E2 group B: groupF1=0.980 effective=['proto', 'orig_port', 'resp_port', 'resp_port_class', 'app_first']
+  E2 group F: groupF1=0.974 effective=['fwd_syn', 'fwd_ack', 'fwd_psh', 'fwd_fin', 'fwd_finack', 'bwd_synack', 'bwd_ack', 'bwd_psh', 'bwd_fin', 'bwd_finack']
+  E2 group S: groupF1=0.689 effective=['state', 'handshake_ok', 'resp_seen', 'closed_fin', 'closed_rst']
+  E2 group C: groupF1=0.995 effective=['duration', 'fwd_pkts', 'bwd_pkts', 'fwd_bytes', 'bwd_bytes', 'pkt_ratio', 'byte_ratio']
+  E2 group P: groupF1=0.964 effective=['fwd_payload', 'bwd_payload', 'payload_pkts', 'first_payload_len', 'first_payload_ent', 'first_payload_print', 'first_payload_dir']
+  E2 effective set (34): ['proto', 'orig_port', 'resp_port', 'resp_port_class', 'app_first', 'fwd_syn', 'fwd_ack', 'fwd_psh', 'fwd_fin', 'fwd_finack', 'bwd_synack', 'bwd_ack', 'bwd_psh', 'bwd_fin', 'bwd_finack', 'state', 'handshake_ok', 'resp_seen', 'closed_fin', 'closed_rst', 'duration', 'fwd_pkts', 'bwd_pkts', 'fwd_bytes', 'bwd_bytes', 'pkt_ratio', 'byte_ratio', 'fwd_payload', 'bwd_payload', 'payload_pkts', 'first_payload_len', 'first_payload_ent', 'first_payload_print', 'first_payload_dir']
+  E2 test F1m effective=0.9963 control=0.1709
+done in 161s

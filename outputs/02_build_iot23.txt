@@ -1,0 +1,10 @@
+{"capture": "CTU-Honeypot-Capture-4-1", "packets": 21664, "sessions": 452, "matched_packet_frac": 1.0, "parse_pkts_per_s": 274707, "total_s": 0.48}
+{"capture": "CTU-Honeypot-Capture-7-1_Somfy-01", "packets": 8276, "sessions": 30, "matched_packet_frac": 0.9998, "parse_pkts_per_s": 273079, "total_s": 0.45}
+{"capture": "CTU-IoT-Malware-Capture-20-1", "packets": 50156, "sessions": 3209, "matched_packet_frac": 1.0, "parse_pkts_per_s": 467732, "total_s": 0.67}
+{"capture": "CTU-IoT-Malware-Capture-21-1", "packets": 50277, "sessions": 3286, "matched_packet_frac": 1.0, "parse_pkts_per_s": 397041, "total_s": 0.74}
+{"capture": "CTU-Honeypot-Capture-5-1", "packets": 398312, "sessions": 1263, "matched_packet_frac": 0.9999, "parse_pkts_per_s": 168509, "total_s": 3.44}
+{"capture": "CTU-IoT-Malware-Capture-34-1", "packets": 233865, "sessions": 22958, "matched_packet_frac": 1.0, "parse_pkts_per_s": 192903, "total_s": 3.84}
+{"capture": "CTU-IoT-Malware-Capture-42-1", "packets": 24484, "sessions": 4426, "matched_packet_frac": 1.0, "parse_pkts_per_s": 221298, "total_s": 0.82}
+{"capture": "CTU-IoT-Malware-Capture-8-1", "packets": 23623, "sessions": 10403, "matched_packet_frac": 1.0, "parse_pkts_per_s": 353626, "total_s": 1.32}
+{"capture": "CTU-IoT-Malware-Capture-3-1", "packets": 496959, "sessions": 156103, "matched_packet_frac": 1.0, "parse_pkts_per_s": 298955, "total_s": 13.5}
+{"capture": "CTU-IoT-Malware-Capture-1-1", "packets": 1686291, "sessions": 1008748, "matched_packet_frac": 1.0, "parse_pkts_per_s": 272542, "total_s": 66.03}

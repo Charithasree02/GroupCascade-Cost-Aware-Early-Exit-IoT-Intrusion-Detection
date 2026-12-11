@@ -1,0 +1,181 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== cascade ===
+  E6 temporal seed=0: CAGS search
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== cascade ===
+  E6 random (paper) seed=0: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.7828 cost=    1.46us
+  CAGS step 1: groups=B        depth=  1 valF1=0.7746 cost=    1.46us
+  CAGS step 2: groups=B        depth=  2 valF1=0.7913 cost=    2.04us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9745 cost=   18.63us
+  CAGS step 3: groups=BC       depth=  2 valF1=0.9852 cost=    3.28us
+  CAGS step 3: groups=BH       depth=  2 valF1=0.9750 cost=   19.17us
+  CAGS step 4: groups=BCS      depth=  2 valF1=0.9880 cost=    4.76us
+  CAGS step 4: groups=BCH      depth=  2 valF1=0.9892 cost=   20.39us
+  CAGS step 5: groups=BCSZ     depth=  2 valF1=0.9893 cost=    7.16us
+  CAGS step 5: groups=BCH      depth=  3 valF1=0.9914 cost=   21.03us
+  CAGS step 6: groups=BCSZ     depth=  3 valF1=0.9978 cost=    8.61us
+  CAGS step 6: groups=BCH      depth=  5 valF1=0.9927 cost=   21.40us
+  CAGS step 7: groups=BCSZ     depth=  5 valF1=0.9985 cost=    9.50us
+  CAGS step 7: groups=BCHT     depth=  5 valF1=0.9929 cost=   23.62us
+  CAGS step 8: groups=BCSZ     depth=  8 valF1=0.9986 cost=   10.80us
+  CAGS step 8: groups=BCHTZ    depth=  5 valF1=0.9933 cost=   26.72us
+  CAGS step 9: groups=BCSZ     depth=all valF1=0.9994 cost=   25.97us
+  CAGS step 9: groups=BCHPTZ   depth=  5 valF1=0.9927 cost=   31.08us
+  CAGS step 10: groups=BCFSZ    depth=all valF1=0.9996 cost=   32.12us
+  CAGS step 11: groups=BCFSTZ   depth=all valF1=0.9998 cost=   38.40us
+  CAGS step 10: groups=BCFHPTZ  depth=  5 valF1=0.9931 cost=   33.27us
+  CAGS step 12: groups=BCFPSTZ  depth=all valF1=0.9998 cost=   50.70us
+  CAGS step 11: groups=BCFHPTZ  depth=  8 valF1=0.9929 cost=   35.28us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9984 cost=   67.87us
+  CAGS step 12: groups=BCFHPTZ  depth=all valF1=0.9943 cost=  120.36us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9942 cost=  132.51us
+  E6 temporal seed=0: cascade F1m=0.9920 cost=28.9us delay=3.160s | monolithic cost=105.9us
+  E6 temporal seed=1: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.7783 cost=    1.46us
+  E6 random (paper) seed=0: cascade F1m=0.9966 cost=23.6us delay=0.238s | monolithic cost=81.2us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9757 cost=   18.63us
+  E6 random (paper) seed=1: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.8066 cost=    1.46us
+  CAGS step 3: groups=BHZ      depth=  1 valF1=0.9763 cost=   20.35us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9770 cost=   18.63us
+  CAGS step 4: groups=BHZ      depth=  2 valF1=0.9899 cost=   21.63us
+  CAGS step 5: groups=BHZ      depth=  3 valF1=0.9965 cost=   22.55us
+  CAGS step 3: groups=BHS      depth=  1 valF1=0.9771 cost=   19.68us
+  CAGS step 6: groups=BHZ      depth=  5 valF1=0.9970 cost=   23.11us
+  CAGS step 4: groups=BHS      depth=  2 valF1=0.9899 cost=   20.63us
+  CAGS step 7: groups=BHZ      depth=  8 valF1=0.9976 cost=   23.92us
+  CAGS step 5: groups=BHS      depth=  3 valF1=0.9936 cost=   21.32us
+  CAGS step 6: groups=BHS      depth=  5 valF1=0.9956 cost=   21.71us
+  CAGS step 8: groups=BHTZ     depth=  8 valF1=0.9981 cost=   26.55us
+  CAGS step 9: groups=BHTZ     depth=all valF1=0.9975 cost=   34.66us
+  CAGS step 7: groups=BHS      depth=  8 valF1=0.9963 cost=   22.27us
+  CAGS step 10: groups=BHSTZ    depth=all valF1=0.9988 cost=   38.83us
+  CAGS step 8: groups=BHST     depth=  8 valF1=0.9964 cost=   24.79us
+  CAGS step 11: groups=BCHSTZ   depth=all valF1=0.9989 cost=   42.37us
+  CAGS step 12: groups=BCHPSTZ  depth=all valF1=0.9989 cost=   51.98us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9988 cost=   56.78us
+  CAGS step 9: groups=BHST     depth=all valF1=0.9966 cost=   42.34us
+  CAGS step 10: groups=BCHST    depth=all valF1=0.9962 cost=   48.33us
+  CAGS step 11: groups=BCHPST   depth=all valF1=0.9922 cost=   64.62us
+  CAGS step 12: groups=BCFHPST  depth=all valF1=0.9938 cost=   72.77us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9940 cost=   84.32us
+  E6 temporal seed=1: cascade F1m=0.9928 cost=19.9us delay=0.303s | monolithic cost=104.8us
+  E6 temporal seed=2: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.7816 cost=    1.46us
+  E6 random (paper) seed=1: cascade F1m=0.9971 cost=15.1us delay=0.252s | monolithic cost=202.1us
+  E6 random (paper) seed=2: CAGS search
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9756 cost=   18.63us
+  CAGS step 1: groups=B        depth=  1 valF1=0.7969 cost=    1.46us
+  CAGS step 3: groups=BHS      depth=  1 valF1=0.9765 cost=   19.68us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9769 cost=   18.63us
+  CAGS step 4: groups=BHS      depth=  2 valF1=0.9918 cost=   20.68us
+  CAGS step 3: groups=BHS      depth=  1 valF1=0.9772 cost=   19.68us
+  CAGS step 5: groups=BHS      depth=  3 valF1=0.9941 cost=   21.40us
+  CAGS step 4: groups=BHS      depth=  2 valF1=0.9899 cost=   20.62us
+  CAGS step 6: groups=BHS      depth=  5 valF1=0.9968 cost=   21.83us
+  CAGS step 5: groups=BHS      depth=  3 valF1=0.9933 cost=   21.31us
+  CAGS step 7: groups=BHS      depth=  8 valF1=0.9978 cost=   22.45us
+  CAGS step 6: groups=BHS      depth=  5 valF1=0.9954 cost=   21.69us
+  CAGS step 8: groups=BHS      depth=all valF1=0.9987 cost=   26.71us
+  CAGS step 7: groups=BHS      depth=  8 valF1=0.9965 cost=   22.24us
+  CAGS step 9: groups=BHST     depth=all valF1=0.9989 cost=   31.41us
+  CAGS step 8: groups=BHST     depth=  8 valF1=0.9967 cost=   24.74us
+  CAGS step 10: groups=BHPST    depth=all valF1=0.9988 cost=   40.62us
+  CAGS step 11: groups=BHPSTZ   depth=all valF1=0.9989 cost=   47.16us
+  CAGS step 9: groups=BHST     depth=all valF1=0.9961 cost=   39.30us
+  CAGS step 12: groups=BCHPSTZ  depth=all valF1=0.9989 cost=   50.54us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9988 cost=   55.15us
+  CAGS step 10: groups=BCHST    depth=all valF1=0.9961 cost=   44.57us
+  CAGS step 11: groups=BCHPST   depth=all valF1=0.9934 cost=   58.89us
+  CAGS step 12: groups=BCFHPST  depth=all valF1=0.9940 cost=   66.05us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9951 cost=   76.21us
+  E6 temporal seed=2: cascade F1m=0.9908 cost=27.4us delay=3.153s | monolithic cost=116.5us
+  E6 temporal seed=3: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.7901 cost=    1.46us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9749 cost=   18.63us
+  E6 random (paper) seed=2: cascade F1m=0.9964 cost=14.4us delay=0.257s | monolithic cost=182.2us
+  E6 random (paper) seed=3: CAGS search
+  CAGS step 3: groups=BHP      depth=  1 valF1=0.9751 cost=   21.05us
+  CAGS step 1: groups=B        depth=  1 valF1=0.7830 cost=    1.46us
+  CAGS step 4: groups=BFHP     depth=  1 valF1=0.9753 cost=   22.26us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9774 cost=   18.63us
+  CAGS step 5: groups=BFHP     depth=  2 valF1=0.9878 cost=   24.30us
+  CAGS step 6: groups=BCFHP    depth=  2 valF1=0.9912 cost=   25.55us
+  CAGS step 3: groups=BHT      depth=  1 valF1=0.9774 cost=   19.86us
+  CAGS step 7: groups=BCFHP    depth=  3 valF1=0.9956 cost=   27.25us
+  CAGS step 4: groups=BHT      depth=  2 valF1=0.9876 cost=   20.88us
+  CAGS step 8: groups=BCFHP    depth=  5 valF1=0.9974 cost=   28.28us
+  CAGS step 5: groups=BHT      depth=  3 valF1=0.9934 cost=   21.63us
+  CAGS step 9: groups=BCFHP    depth=  8 valF1=0.9977 cost=   29.78us
+  CAGS step 10: groups=BCFHP    depth=all valF1=0.9991 cost=   46.62us
+  CAGS step 6: groups=BHT      depth=  5 valF1=0.9953 cost=   22.04us
+  CAGS step 11: groups=BCFHPZ   depth=all valF1=0.9990 cost=   55.08us
+  CAGS step 12: groups=BCFHPTZ  depth=all valF1=0.9989 cost=   61.17us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9989 cost=   66.35us
+  CAGS step 7: groups=BHT      depth=  8 valF1=0.9966 cost=   22.64us
+  CAGS step 8: groups=BHST     depth=  8 valF1=0.9967 cost=   24.78us
+  CAGS step 9: groups=BHST     depth=all valF1=0.9974 cost=   57.07us
+  CAGS step 10: groups=BCHST    depth=all valF1=0.9967 cost=   66.57us
+  CAGS step 11: groups=BCHPST   depth=all valF1=0.9933 cost=   92.39us
+  CAGS step 12: groups=BCFHPST  depth=all valF1=0.9943 cost=  105.30us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9943 cost=  123.61us
+  E6 temporal seed=3: cascade F1m=0.9934 cost=36.3us delay=5.696s | monolithic cost=103.9us
+  E6 temporal seed=4: CAGS search
+  CAGS step 1: groups=B        depth=  1 valF1=0.7852 cost=    1.46us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9714 cost=   18.63us
+  E6 random (paper) seed=3: cascade F1m=0.9953 cost=14.4us delay=0.261s | monolithic cost=180.3us
+  E6 random (paper) seed=4: CAGS search
+  CAGS step 3: groups=BCH      depth=  1 valF1=0.9749 cost=   19.52us
+  CAGS step 1: groups=B        depth=  1 valF1=0.7878 cost=    1.46us
+  CAGS step 4: groups=BCH      depth=  2 valF1=0.9904 cost=   20.45us
+  CAGS step 5: groups=BCH      depth=  3 valF1=0.9951 cost=   21.12us
+  CAGS step 2: groups=BH       depth=  1 valF1=0.9769 cost=   18.63us
+  CAGS step 6: groups=BCH      depth=  5 valF1=0.9973 cost=   21.54us
+  CAGS step 3: groups=BHT      depth=  1 valF1=0.9769 cost=   19.86us
+  CAGS step 7: groups=BCHZ     depth=  5 valF1=0.9972 cost=   24.74us
+  CAGS step 4: groups=BHT      depth=  2 valF1=0.9856 cost=   20.88us
+  CAGS step 8: groups=BCHSZ    depth=  5 valF1=0.9971 cost=   26.70us
+  CAGS step 5: groups=BHT      depth=  3 valF1=0.9944 cost=   21.62us
+  CAGS step 9: groups=BCHSZ    depth=  8 valF1=0.9972 cost=   28.00us
+  CAGS step 6: groups=BHT      depth=  5 valF1=0.9959 cost=   22.02us
+  CAGS step 10: groups=BCHSZ    depth=all valF1=0.9980 cost=   43.19us
+  CAGS step 11: groups=BCFHSZ   depth=all valF1=0.9983 cost=   49.35us
+  CAGS step 12: groups=BCFHPSZ  depth=all valF1=0.9983 cost=   61.67us
+  CAGS step 7: groups=BHT      depth=  8 valF1=0.9971 cost=   22.61us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9983 cost=   67.96us
+  CAGS step 8: groups=BHT      depth=all valF1=0.9972 cost=   48.68us
+  CAGS step 9: groups=BHST     depth=all valF1=0.9976 cost=   60.99us
+  CAGS step 10: groups=BCHST    depth=all valF1=0.9973 cost=   71.42us
+  CAGS step 11: groups=BCHPST   depth=all valF1=0.9927 cost=   99.78us
+  CAGS step 12: groups=BCFHPST  depth=all valF1=0.9935 cost=  113.96us
+  CAGS step 13: groups=BCFHPSTZ depth=all valF1=0.9941 cost=  134.06us
+  E6 temporal seed=4: cascade F1m=0.9922 cost=30.6us delay=3.774s | monolithic cost=104.1us
+                                                       f1_macro    f1_w     fpr   cost_us  delay_s
+protocol method                                                                                   
+temporal Ablation: depth-only cascade (all groups)       0.9934  0.9949  0.0003   62.0638   5.6990
+         Ablation: group-only cascade (full sessions)    0.9959  0.9973  0.0050   21.3841   8.0915
+         All groups, XGB (monolithic)                    0.9950  0.9954  0.0013  107.0475   8.0915
+         GroupCascade (ours)                             0.9922  0.9946  0.0016   28.6190   3.2174
+         Paper: RF, all paper features                   0.9694  0.9716  0.0046  113.2647   8.0915
+         Paper: RF, effective features (E)               0.9695  0.9716  0.0046  110.3621   8.0915
+         Paper: XGB, all paper features                  0.9951  0.9956  0.0009   68.4308   8.0915
+         Static, cost-matched (BCFHP@8)                  0.9939  0.9949  0.0023   33.4948   0.8558
+         Static, cost-matched (BCH@5)                    0.9942  0.9952  0.0015   25.0290   0.7771
+         Static, cost-matched (BCSZ@all)                 0.9948  0.9955  0.0012   48.2547   8.0915
+         Static, cost-matched (BH@1)                     0.9742  0.9719  0.0695   23.1817   0.0000
+         Static, cost-matched (BHS@all)                  0.9926  0.9958  0.0044   41.1590   8.0915
+done in 2757s
+  E6 random (paper) seed=4: cascade F1m=0.9959 cost=14.0us delay=0.257s | monolithic cost=176.7us
+                                                             f1_macro    f1_w     fpr   cost_us  delay_s
+protocol       method                                                                                   
+random (paper) Ablation: depth-only cascade (all groups)       0.9983  0.9983  0.0016   44.9801   2.8121
+               Ablation: group-only cascade (full sessions)    0.9972  0.9984  0.0025   27.3115   8.3327
+               All groups, XGB (monolithic)                    0.9996  0.9996  0.0004  164.5070   8.3327
+               GroupCascade (ours)                             0.9962  0.9975  0.0029   16.3006   0.2529
+               Paper: RF, all paper features                   0.9994  0.9991  0.0019  167.8919   8.3327
+               Paper: RF, effective features (E)               0.9992  0.9991  0.0019  158.1499   8.3327
+               Paper: XGB, all paper features                  0.9997  0.9997  0.0005  108.3992   8.3327
+               Static, cost-matched (B@1)                      0.7872  0.9074  0.0628    9.6865   0.0000
+               Static, cost-matched (BCHT@5)                   0.9980  0.9989  0.0020   27.8921   0.7487
+done in 2802s

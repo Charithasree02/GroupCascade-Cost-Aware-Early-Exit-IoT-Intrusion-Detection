@@ -1,0 +1,102 @@
+{
+  "effective": [
+    "proto",
+    "orig_port",
+    "resp_port",
+    "resp_port_class",
+    "ttl_first",
+    "app_first",
+    "fwd_syn",
+    "fwd_synack",
+    "fwd_ack",
+    "fwd_psh",
+    "fwd_urg",
+    "bwd_ack",
+    "state",
+    "resp_seen",
+    "duration",
+    "fwd_pkts",
+    "bwd_pkts",
+    "fwd_bytes",
+    "bwd_bytes",
+    "pkt_ratio",
+    "byte_ratio",
+    "fwd_payload",
+    "bwd_payload",
+    "payload_pkts",
+    "first_payload_len",
+    "first_payload_ent",
+    "first_payload_print",
+    "first_payload_dir"
+  ],
+  "control": [
+    "fwd_fin",
+    "fwd_finack",
+    "fwd_rst",
+    "fwd_rstack",
+    "bwd_syn",
+    "bwd_synack",
+    "bwd_psh",
+    "bwd_fin",
+    "bwd_finack",
+    "bwd_rst",
+    "bwd_rstack",
+    "bwd_urg",
+    "handshake_ok",
+    "closed_fin",
+    "closed_rst"
+  ],
+  "n_model_fits": 50,
+  "seconds": 98.56188980001025,
+  "effective_test": {
+    "accuracy": 0.998970310622962,
+    "precision_w": 0.9989713088255177,
+    "recall_w": 0.998970310622962,
+    "f1_w": 0.9989702871437053,
+    "f1_macro": 0.9991496447941823,
+    "detection_rate": 0.9996900048713521,
+    "fpr": 0.002180760843227526,
+    "per_class_f1": {
+      "Attack": 0.9988826815642458,
+      "Benign": 0.9986258184463666,
+      "C&C": 0.9994433930758099,
+      "DDoS": 1.0,
+      "PortScan": 0.9987963308844893
+    },
+    "n_features": 28
+  },
+  "control_test": {
+    "accuracy": 0.4354441965562611,
+    "precision_w": 0.5947795904090261,
+    "recall_w": 0.4354441965562611,
+    "f1_w": 0.3186822571612565,
+    "f1_macro": 0.3746289058341419,
+    "detection_rate": 0.9946857977946061,
+    "fpr": 0.9135772554720943,
+    "per_class_f1": {
+      "Attack": 0.9854991634132738,
+      "Benign": 0.1576891901849532,
+      "C&C": 0.1802189210320563,
+      "DDoS": 0.0,
+      "PortScan": 0.5497372545404259
+    },
+    "n_features": 15
+  },
+  "all_paper_test": {
+    "accuracy": 0.9988559006921801,
+    "precision_w": 0.9988579169622623,
+    "recall_w": 0.9988559006921801,
+    "f1_w": 0.9988559198652692,
+    "f1_macro": 0.9991919675860224,
+    "detection_rate": 0.9997785749081086,
+    "fpr": 0.002665374363944754,
+    "per_class_f1": {
+      "Attack": 0.9994410285075461,
+      "Benign": 0.9984636532708013,
+      "C&C": 0.9996661101836394,
+      "DDoS": 0.9998826979472141,
+      "PortScan": 0.9985063480209111
+    },
+    "n_features": 43
+  }
+}

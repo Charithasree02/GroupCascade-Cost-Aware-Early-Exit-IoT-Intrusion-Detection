@@ -1,0 +1,8 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== explain ===
+  E7 Attack: top features bwd_len_max(1.95), fwd_fin(1.94), bwd_fin(1.55), bwd_len_std(0.91), resp_port(0.66)
+  E7 Benign: top features win_fwd_first(2.72), h_same_dport_frac(1.06), resp_port(1.06), h_tcp_frac(0.59), state(0.31)
+  E7 C&C: top features h_conns(3.17), resp_port(1.27), h_gap(0.74), thl_fwd_first(0.46), state(0.36)
+  E7 DDoS: top features fwd_urg(7.08), first_payload_len(0.05), fwd_len_mean(0.02), proto(0.00), ttl_first(0.00)
+  E7 PortScan: top features state(2.78), h_same_dport_frac(1.46), h_uniq_dst(0.93), resp_port(0.73), h_same_dst_frac(0.53)
+done in 34s

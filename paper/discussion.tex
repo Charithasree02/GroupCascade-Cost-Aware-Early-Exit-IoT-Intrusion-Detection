@@ -1,0 +1,54 @@
+% ---------------------------------------------------------------------------
+\section{Discussion and threats to validity}
+\textbf{What the cascade buys.} Most IoT attack sessions are short and
+stereotyped (single-SYN scans, flood packets, periodic beacons), so a cheap
+first-packet stage can safely decide them; only ambiguous flows pay for more
+groups and more packets. This is why the mean extraction cost falls by a
+factor of 3--27 while the mean time to decision falls by a factor of 2.5--90 (to a fraction of a second on MedBIoT),
+and why a static model restricted to the same budget is clearly worse:
+the saving comes from \emph{per-flow} adaptivity, not from a cheaper feature set.
+
+\textbf{Validation must mimic drift.} Tuning the exit thresholds on a random
+validation split made early stages look more reliable than they are on later
+traffic (Mirai C\&C on MedBIoT dropped to 0.95 F1). Tuning on the latest part
+of the training period removed the problem. We consider this a general lesson
+for early-exit IDS.
+
+\textbf{False positives.} Early decisions are made on less evidence. Asymmetric
+gating (a stricter threshold for ``malicious'' exits) and an explicit FPR
+constraint during tuning keep the cascade's false-positive rate close to that
+of the full models; a deployment can tighten \texttt{fpr\_slack} further at a
+modest cost increase (Fig.~\ref{fig:pareto} shows the whole operating curve).
+
+\textbf{Limitations.} (i) Unseen malware families are detected only partially
+by every feature set (Sec.~\ref{sec:results}); closed-world multi-class
+accuracy, ours included, overstates zero-day capability. (ii) Costs are
+measured on a Python reference extractor; absolute numbers will be lower in a
+compiled implementation, but the cascade only depends on their ratios.
+(iii) MedBIoT labels are per capture file and Torii contributes only about
+120 sessions, so its per-class numbers are noisy. (iv) We evaluate on two
+datasets; Bot-IoT and MQTT-IoT-IDS2020, used by \cite{he2024}, require
+registration and are left for future work, as is a hardware deployment on
+an IoT gateway.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+We re-implemented the feature-grouping IoT IDS of He \emph{et al.}~\cite{he2024}
+on raw public captures, confirmed its headline accuracy under its own
+protocol, and showed that the protocol rewards identifier shortcuts
+(ports and TTLs alone reach 0.98 macro-F1 on IoT-23). Building on the
+semantic groups, GroupCascade prices each group by its measured extraction
+cost, selects nested stages over groups and packet depth with CAGS, and lets
+each flow leave as soon as it is confidently classified. Under a temporal,
+leakage-aware protocol it keeps the accuracy of full-session models while
+reducing extraction cost several-fold and deciding most flows at their first
+packet; the added timing, size and causal host-context groups make it robust
+to the removal of identifier features. Open directions are zero-day
+generalisation across malware families and on-device validation.
+
+% ---------------------------------------------------------------------------
+\section*{Acknowledgment}
+The author thanks the Stratosphere Laboratory (CTU Prague) and Tallinn University of Technology for
+publishing the IoT-23 and MedBIoT captures. The author used Claude (Anthropic) to assist with code
+development and with drafting and editing the manuscript; the author reviewed the experiments, results
+and text and takes responsibility for the content.

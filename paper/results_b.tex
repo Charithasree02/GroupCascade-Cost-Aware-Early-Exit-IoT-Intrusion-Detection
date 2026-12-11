@@ -1,0 +1,143 @@
+% ---------------------------------------------------------------------------
+\subsection{GroupCascade (E6)}
+\label{sec:cascade}
+Table~\ref{tab:e6} and Fig.~\ref{fig:pareto} compare GroupCascade with the
+base-paper models, a monolithic model on all groups, a static model restricted
+to the cascade's extraction budget (the best single CAGS state whose cost does
+not exceed the cascade's), and two ablations: a \emph{depth-only} cascade (all
+groups, increasing packet depth) and a \emph{group-only} cascade (CAGS over
+groups on full sessions). All rows use the temporal split and 5 seeds;
+extraction cost is the cost model of Eq.~(\ref{eq:cost}) without inference,
+which is reported separately in Table~\ref{tab:eff}.
+
+\begin{table*}[t]
+\centering
+\caption{E6: temporal split, mean$\pm$std over 5 seeds. Extraction = mean feature-acquisition cost per flow; delay = mean time from a flow's first packet to its decision.}
+\label{tab:e6}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l|cccc|cccc}
+\toprule
+ & \multicolumn{4}{c|}{IoT-23} & \multicolumn{4}{c}{MedBIoT} \\
+Method & F1 (macro) & FPR & Extraction ($\mu$s) & Delay (s) & F1 (macro) & FPR & Extraction ($\mu$s) & Delay (s)\\
+\midrule
+Base paper: RF, groups B--P \cite{he2024} & 0.9694$\pm$0.0001 & 0.46\,\% & 58.7 & 8.09 & 0.9955$\pm$0.0003 & 0.20\,\% & 93.8 & 26.13\\
+Base paper: RF, effective set $E$ & 0.9695$\pm$0.0001 & 0.46\,\% & 58.7 & 8.09 & 0.9958$\pm$0.0002 & 0.19\,\% & 93.8 & 26.13\\
+Base-paper groups, XGB & 0.9951$\pm$0.0000 & 0.09\,\% & 58.7 & 8.09 & 0.9929$\pm$0.0000 & 0.22\,\% & 93.8 & 26.13\\
+All groups, XGB (monolithic) & 0.9950$\pm$0.0000 & 0.13\,\% & 100.5 & 8.09 & 0.9959$\pm$0.0000 & 0.12\,\% & 150.4 & 26.13\\
+Static model, same extraction budget & 0.9023$\pm$0.1024 & 4.58\,\% & 11.5 & 0.23 & 0.9416$\pm$0.0549 & 0.32\,\% & 4.4 & 0.13\\
+\midrule
+\textbf{GroupCascade (CAGS)} & 0.9922$\pm$0.0009 & 0.16\,\% & \textbf{17.5} & \textbf{3.22} & 0.9891$\pm$0.0021 & 0.11\,\% & \textbf{5.6} & \textbf{0.29}\\
+\quad ablation: depth-only cascade & 0.9934$\pm$0.0000 & 0.03\,\% & 62.1 & 5.70 & \textbf{0.9967}$\pm$0.0000 & 0.10\,\% & 33.1 & \textbf{0.002}\\
+\quad ablation: group-only cascade & \textbf{0.9959}$\pm$0.0010 & 0.50\,\% & 21.4 & 8.09 & 0.9889$\pm$0.0008 & 0.12\,\% & 43.3 & 26.13\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{iot23/fig_pareto_temporal.pdf}\\[2pt]
+{\footnotesize (a) IoT-23}\\[6pt]
+\includegraphics[width=\textwidth]{medbiot/fig_pareto_temporal.pdf}\\[2pt]
+{\footnotesize (b) MedBIoT}
+\caption{Macro-F1 versus feature-extraction cost (left panels) and versus mean time to decision (right panels), temporal split, one marker per seed.}
+\label{fig:pareto}
+\end{figure*}
+
+\textbf{Cost and delay.} On IoT-23, GroupCascade needs 17.5\,$\mu$s of
+feature extraction per flow, 3.4$\times$ less than the base-paper groups and
+5.7$\times$ less than all groups, and decides after 3.2\,s on average instead
+of 8.1\,s; 61\,\% of flows leave at the first stage (basic header fields of
+the first packet) and the median flow is decided at its first packet. On
+MedBIoT the savings are larger: 5.6\,$\mu$s vs.\ 93.8--150.4\,$\mu$s
+(17--27$\times$) and 0.29\,s vs.\ 26.1\,s (90$\times$).
+
+\textbf{Accuracy.} GroupCascade keeps macro-F1 within 0.3 (IoT-23) and 0.7
+(MedBIoT) points of the best monolithic model, with a false-positive rate of
+0.11--0.16\,\%. It is significantly more accurate than the base paper's own
+model (RF) on IoT-23 (0.992 vs.\ 0.969; McNemar $p<10^{-140}$ in every seed)
+and slightly less accurate on MedBIoT (0.989 vs.\ 0.996). Against the best
+monolithic XGB the difference is significant in 3/5 IoT-23 seeds and in all
+MedBIoT seeds, i.e.\ the savings are not free.
+
+\textbf{Adaptivity is what helps.} A static model limited to the cascade's
+extraction budget is far less accurate (0.902 and 0.942 macro-F1, with up to
+4.6\,\% FPR); the cascade beats it in 19 of 20 runs. The savings therefore
+come from deciding easy flows early, not from a cheaper fixed feature set.
+
+\textbf{Ablations.} The two cascade dimensions are complementary. Searching
+over groups on full sessions (group-only) gives the best IoT-23 accuracy
+(0.996) at 21\,$\mu$s but no reduction of delay. Increasing depth with all
+groups (depth-only) gives the best MedBIoT accuracy (0.997) with a 2\,ms
+delay, but costs 2--6$\times$ more than CAGS. CAGS, which searches both
+dimensions jointly, is the cheapest configuration on both datasets. The
+cascade is thus a tunable family of operating points (Fig.~\ref{fig:pareto})
+rather than a single model.
+
+\textbf{Validation protocol matters.} Tuning stages and thresholds on a
+random validation split instead of the latest 25\,\% of the training period
+made early stages over-confident under drift (MedBIoT Mirai C\&C F1 0.95,
+macro-F1 0.9885) and raised the IoT-23 FPR from 0.15\,\% to 0.71\,\% in a
+preliminary run; temporal validation is therefore the default.
+
+\begin{table}[t]
+\centering
+\caption{Efficiency (isolated run, temporal split, one laptop core for inference). Inference is per flow, batched; single-flow Python call overheads ($\sim$1--3\,ms) are excluded.}
+\label{tab:eff}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Data & Method & Train (s) & Size (KB) & Infer.\ ($\mu$s) & Extract.\ + infer.\ ($\mu$s)\\
+\midrule
+IoT-23 & Base paper RF & 1.5 & 5\,771 & 11.2 & 69.9\\
+ & Base-paper groups XGB & 4.5 & 1\,229 & 3.7 & 62.4\\
+ & All groups XGB & 6.8 & 1\,230 & 4.1 & 104.6\\
+ & GroupCascade & 108.7 & 2\,402 & 12.0 & \textbf{29.5}\\
+\midrule
+MedBIoT & Base paper RF & 1.4 & 3\,818 & 8.8 & 102.6\\
+ & Base-paper groups XGB & 5.8 & 1\,928 & 6.0 & 99.8\\
+ & All groups XGB & 8.0 & 1\,623 & 5.6 & 156.0\\
+ & GroupCascade & 116.3 & 3\,440 & 14.6 & \textbf{20.2}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Efficiency.} Including inference, GroupCascade costs 29.5 and
+20.2\,$\mu$s per flow, i.e.\ 2.1--3.5$\times$ (IoT-23) and 4.9--7.7$\times$
+(MedBIoT) less than the alternatives (Table~\ref{tab:eff}). Its price is a
+longer, one-off offline training ($\approx$2\,min for the CAGS search, about
+100 light model fits) and a model of 2.4--3.4\,MB, below the 3.8--5.8\,MB of
+the base paper's RF.
+
+\textbf{Online operation.} The streaming detector (\texttt{gcids.detect})
+processes a Mirai capture packet by packet and raises C\&C, scan and DDoS
+alerts at the first packet of the flow; on the benign Amazon Echo capture it
+raised no alert for 1\,227 flows. (This is a functional check with a model
+trained on all captures; Table~\ref{tab:e6} contains the held-out results.)
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_protocol_audit.pdf}
+\caption{E3, IoT-23: macro-F1 of RF under the random (paper) split, the same split with duplicated test vectors removed, and the temporal split.}
+\label{fig:audit}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{iot23/fig_loco.pdf}
+\caption{E4, IoT-23: detection rate on a held-out malware capture (binary, XGB, mean of 3 seeds).}
+\label{fig:loco}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{iot23/fig_depth_heatmap.pdf}
+\caption{E5, IoT-23: macro-F1 per group and number of packets observed (temporal split). * = added in this work; H is computed at a flow's first packet.}
+\label{fig:depth}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{iot23/fig_shap_groups.pdf}
+\caption{E7, IoT-23: share of mean $|$SHAP$|$ per feature group and class.}
+\label{fig:shap}
+\end{figure}

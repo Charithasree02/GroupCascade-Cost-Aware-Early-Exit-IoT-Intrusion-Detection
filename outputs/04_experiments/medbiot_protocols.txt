@@ -1,0 +1,37 @@
+[medbiot] 109252 sessions; classes {'Benign': 45584, 'BashLite-C&C': 20000, 'BashLite-Spread': 20000, 'Mirai-Spread': 20000, 'Mirai-C&C': 3544, 'Torii': 124}
+=== protocols ===
+  E3 seed=0 random (paper): done
+  E3 seed=0 temporal: done
+  E3 seed=1 random (paper): done
+  E3 seed=1 temporal: done
+  E3 seed=2 random (paper): done
+  E3 seed=2 temporal: done
+  E3 seed=3 random (paper): done
+  E3 seed=3 temporal: done
+  E3 seed=4 random (paper): done
+  E3 seed=4 temporal: done
+                                                               f1_macro    f1_w  accuracy  dup_rate
+protocol                   features                     model                                      
+random (paper)             all groups                   RF       0.9946  0.9995    0.9995    0.0181
+                                                        XGB      0.9945  0.9995    0.9995       NaN
+                           all groups w/o identifiers   RF       0.9946  0.9993    0.9993    0.0331
+                                                        XGB      0.9943  0.9994    0.9994       NaN
+                           identifiers only (ports+TTL) RF       0.9483  0.9819    0.9819       NaN
+                           paper (B,F,S,C,P)            RF       0.9943  0.9992    0.9992    0.1729
+                                                        XGB      0.9948  0.9992    0.9992       NaN
+                           paper w/o identifiers        RF       0.9893  0.9975    0.9975    0.5629
+                                                        XGB      0.9874  0.9974    0.9975       NaN
+random, de-duplicated test all groups                   RF       0.9940  0.9995    0.9995    0.0000
+                           all groups w/o identifiers   RF       0.9940  0.9993    0.9993    0.0000
+                           paper (B,F,S,C,P)            RF       0.9932  0.9991    0.9991    0.0000
+                           paper w/o identifiers        RF       0.9886  0.9961    0.9961    0.0000
+temporal                   all groups                   RF       0.9963  0.9989    0.9989    0.0170
+                                                        XGB      0.9960  0.9987    0.9987       NaN
+                           all groups w/o identifiers   RF       0.9956  0.9988    0.9988    0.0295
+                                                        XGB      0.9919  0.9987    0.9987       NaN
+                           identifiers only (ports+TTL) RF       0.8974  0.9684    0.9704       NaN
+                           paper (B,F,S,C,P)            RF       0.9955  0.9975    0.9975    0.1080
+                                                        XGB      0.9929  0.9971    0.9971       NaN
+                           paper w/o identifiers        RF       0.9901  0.9959    0.9959    0.5029
+                                                        XGB      0.9923  0.9966    0.9966       NaN
+done in 1324s

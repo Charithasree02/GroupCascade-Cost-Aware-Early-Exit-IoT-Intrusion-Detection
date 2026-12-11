@@ -1,0 +1,20 @@
+[iot23] 116538 sessions; classes {'Benign': 41270, 'PortScan': 40118, 'C&C': 14977, 'DDoS': 14211, 'Attack': 5962}
+=== loco ===
+  E4 held-out CTU-Honeypot-Capture-4-1: done
+  E4 held-out CTU-Honeypot-Capture-5-1: done
+  E4 held-out CTU-Honeypot-Capture-7-1_Somfy-01: done
+  E4 held-out CTU-IoT-Malware-Capture-1-1: done
+  E4 held-out CTU-IoT-Malware-Capture-20-1: done
+  E4 held-out CTU-IoT-Malware-Capture-21-1: done
+  E4 held-out CTU-IoT-Malware-Capture-3-1: done
+  E4 held-out CTU-IoT-Malware-Capture-34-1: done
+  E4 held-out CTU-IoT-Malware-Capture-42-1: done
+  E4 held-out CTU-IoT-Malware-Capture-8-1: done
+                              detection_rate     fpr  f1_macro
+features                                                      
+all groups                            0.6708  0.1176    0.7128
+all groups w/o identifiers            0.6750  0.1157    0.7376
+identifiers only (ports+TTL)          0.4723  0.1362    0.5903
+paper (B,F,S,C,P)                     0.5314  0.0729    0.6616
+paper w/o identifiers                 0.7290  0.1240    0.7320
+done in 1059s

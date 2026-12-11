@@ -1,0 +1,11 @@
+[medbiot] 109252 sessions; classes {'Benign': 45584, 'BashLite-C&C': 20000, 'BashLite-Spread': 20000, 'Mirai-Spread': 20000, 'Mirai-C&C': 3544, 'Torii': 124}
+=== merge ===
+  E8 k=1 random (paper): n=109175 f1m=0.9922
+  E8 k=1 temporal: n=109175 f1m=0.9953
+  E8 k=2 random (paper): n=109250 f1m=0.9942
+  E8 k=2 temporal: n=109250 f1m=0.9965
+  E8 k=3 random (paper): n=109251 f1m=0.9940
+  E8 k=3 temporal: n=109251 f1m=0.9965
+  E8 k=None random (paper): n=109252 f1m=0.9964
+  E8 k=None temporal: n=109252 f1m=0.9955
+done in 74s

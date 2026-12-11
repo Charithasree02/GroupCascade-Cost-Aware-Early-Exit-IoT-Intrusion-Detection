@@ -1,0 +1,83 @@
+[
+  {
+    "method": "Paper: RF",
+    "train_s": 1.4987817000073846,
+    "peak_py_mb": 74.94796943664551,
+    "rss_delta_mb": 8.21875,
+    "size_kb": 5771.2412109375,
+    "lat_batch_us": 11.237560003064573,
+    "lat_single_us": 5346.563999967961
+  },
+  {
+    "method": "Paper: XGB",
+    "train_s": 4.4611193999880925,
+    "peak_py_mb": 1.9255695343017578,
+    "rss_delta_mb": 3.8203125,
+    "size_kb": 1229.1201171875,
+    "lat_batch_us": 3.7424599984660745,
+    "lat_single_us": 1389.5126666951303
+  },
+  {
+    "method": "All groups: XGB",
+    "train_s": 6.795771500008414,
+    "peak_py_mb": 1.9255619049072266,
+    "rss_delta_mb": 0.0,
+    "size_kb": 1230.3232421875,
+    "lat_batch_us": 4.0743399993516505,
+    "lat_single_us": 1279.06600003674
+  },
+  {
+    "method": "GroupCascade",
+    "train_s": 108.7077016000112,
+    "peak_py_mb": 159.62103080749512,
+    "rss_delta_mb": 15.6953125,
+    "size_kb": 2401.70703125,
+    "lat_batch_us": 11.958639998920262,
+    "lat_single_us": 2615.763333354456,
+    "note": "single-sample = first stage only (where most flows exit); batch = full cascade",
+    "stages": [
+      {
+        "stage": 1,
+        "depth": "1",
+        "groups": "B",
+        "n_features": 6,
+        "model_us": 2.933900002972223
+      },
+      {
+        "stage": 2,
+        "depth": "2",
+        "groups": "BC",
+        "n_features": 13,
+        "model_us": 2.647050001542084
+      },
+      {
+        "stage": 3,
+        "depth": "2",
+        "groups": "BCS",
+        "n_features": 18,
+        "model_us": 3.3905500022228807
+      },
+      {
+        "stage": 4,
+        "depth": "3",
+        "groups": "BCSZ",
+        "n_features": 29,
+        "model_us": 3.47955001052469
+      },
+      {
+        "stage": 5,
+        "depth": "5",
+        "groups": "BCSZ",
+        "n_features": 29,
+        "model_us": 3.1967499962775037
+      },
+      {
+        "stage": 6,
+        "depth": "all",
+        "groups": "BCSZ",
+        "n_features": 29,
+        "model_us": 3.5417999897617847
+      }
+    ]
+  }
+]

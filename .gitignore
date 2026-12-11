@@ -1,0 +1,7 @@
+data/
+logs/
+models/
+__pycache__/
+*.pyc
+.pytest_cache/
+paper/_combined.tex

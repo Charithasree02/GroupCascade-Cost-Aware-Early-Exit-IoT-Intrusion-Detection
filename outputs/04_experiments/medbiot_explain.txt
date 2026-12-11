@@ -1,0 +1,9 @@
+[medbiot] 109252 sessions; classes {'Benign': 45584, 'BashLite-C&C': 20000, 'BashLite-Spread': 20000, 'Mirai-Spread': 20000, 'Mirai-C&C': 3544, 'Torii': 124}
+=== explain ===
+  E7 BashLite-C&C: top features first_payload_print(5.18), resp_port(1.02), byte_ratio(0.71), fwd_len_std(0.28), fwd_bytes(0.22)
+  E7 BashLite-Spread: top features h_uniq_dst(5.27), state(0.64), fwd_syn(0.56), iat_min(0.42), h_gap(0.23)
+  E7 Benign: top features h_tcp_frac(3.29), ttl_bwd_first(1.01), resp_port(0.72), fwd_len_max(0.33), first_resp_lat(0.32)
+  E7 Mirai-C&C: top features iat_min(3.91), fwd_psh(0.92), h_same_dst_frac(0.87), first_payload_ent(0.40), orig_port(0.36)
+  E7 Mirai-Spread: top features h_same_dst_frac(3.00), h_uniq_dport(0.94), h_conns(0.86), thl_fwd_first(0.40), h_same_dport_frac(0.30)
+  E7 Torii: top features fwd_payload(2.63), first_payload_len(2.61), fwd_bytes(1.12), first_resp_lat(0.98), byte_ratio(0.32)
+done in 30s

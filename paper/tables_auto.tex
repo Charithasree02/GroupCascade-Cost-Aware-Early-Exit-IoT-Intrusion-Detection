@@ -1,0 +1,297 @@
+\begin{table}[t]
+\centering
+\caption{Base-paper protocol (paper groups B,F,S,C,P; random 70/30; 5 seeds) [iot23]}
+\label{tab:iot23_e1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Accuracy & Precision (w) & Recall (w) & F1 (w) & F1 (macro) & Train s & Size KB & $\mu$s/flow \\
+\midrule
+DT & 0.9996 $\pm$ 0.0002 & 0.9996 $\pm$ 0.0002 & 0.9996 $\pm$ 0.0002 & 0.9996 $\pm$ 0.0002 & 0.9996 $\pm$ 0.0002 & 0.40 $\pm$ 0.20 & 13 $\pm$ 1 & 0.39 $\pm$ 0.14 \\
+RF & 0.9991 $\pm$ 0.0002 & 0.9991 $\pm$ 0.0002 & 0.9991 $\pm$ 0.0002 & 0.9991 $\pm$ 0.0002 & 0.9994 $\pm$ 0.0001 & 1.48 $\pm$ 0.58 & 5831 $\pm$ 206 & 48.68 $\pm$ 12.55 \\
+KNN & 0.9957 $\pm$ 0.0002 & 0.9957 $\pm$ 0.0002 & 0.9957 $\pm$ 0.0002 & 0.9957 $\pm$ 0.0002 & 0.9965 $\pm$ 0.0002 & 0.15 $\pm$ 0.04 & 14342 $\pm$ 0 & 301.52 $\pm$ 110.62 \\
+XGB & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 13.06 $\pm$ 6.99 & 1302 $\pm$ 39 & 7.03 $\pm$ 1.86 \\
+MLP & 0.9442 $\pm$ 0.0038 & 0.9452 $\pm$ 0.0018 & 0.9442 $\pm$ 0.0038 & 0.9441 $\pm$ 0.0031 & 0.9423 $\pm$ 0.0024 & 116.73 $\pm$ 43.98 & 176 $\pm$ 0 & 5.52 $\pm$ 2.22 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ten-fold cross-validation (as in the base paper) [iot23]}
+\label{tab:iot23_e1cv}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & Accuracy & F1 (w) & F1 (macro) \\
+\midrule
+DT & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.9996 $\pm$ 0.0001 \\
+RF & 0.9993 $\pm$ 0.0003 & 0.9993 $\pm$ 0.0003 & 0.9995 $\pm$ 0.0002 \\
+XGB & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0002 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Leakage / shortcut audit: macro-F1 under three evaluation protocols [iot23]}
+\label{tab:iot23_e3}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Features (RF) & random (paper) & random, de-duplicated test & temporal & test dup. rate (random) \\
+\midrule
+paper (B,F,S,C,P) & 0.9994 $\pm$ 0.0001 & 0.9978 $\pm$ 0.0009 & 0.9694 $\pm$ 0.0001 & 0.260 $\pm$ 0.002 \\
+paper w/o identifiers & 0.8758 $\pm$ 0.0009 & 0.9204 $\pm$ 0.0234 & 0.8723 $\pm$ 0.0001 & 0.750 $\pm$ 0.002 \\
+all groups & 0.9993 $\pm$ 0.0002 & 0.9993 $\pm$ 0.0002 & 0.9943 $\pm$ 0.0001 & 0.008 $\pm$ 0.000 \\
+all groups w/o identifiers & 0.9982 $\pm$ 0.0001 & 0.9981 $\pm$ 0.0001 & 0.9933 $\pm$ 0.0000 & 0.035 $\pm$ 0.000 \\
+identifiers only (ports+TTL) & 0.9842 $\pm$ 0.0007 & – & 0.7955 $\pm$ 0.0037 & – \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-out generalisation to unseen captures/devices [iot23]}
+\label{tab:iot23_e4}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Features (XGB, binary) & Mean DR (unseen) & Min DR & Mean FPR (unseen) \\
+\midrule
+paper (B,F,S,C,P) & 0.5314 $\pm$ 0.4355 & 0.0000 & 0.0729 $\pm$ 0.1531 \\
+paper w/o identifiers & 0.7290 $\pm$ 0.3879 & 0.0000 & 0.1240 $\pm$ 0.1949 \\
+all groups & 0.6708 $\pm$ 0.3696 & 0.0000 & 0.1176 $\pm$ 0.1976 \\
+all groups w/o identifiers & 0.6750 $\pm$ 0.2608 & 0.2274 & 0.1157 $\pm$ 0.1987 \\
+identifiers only (ports+TTL) & 0.4723 $\pm$ 0.4305 & 0.0000 & 0.1362 $\pm$ 0.2645 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{GroupCascade vs. baselines (random (paper) split, 5 seeds) [iot23]}
+\label{tab:iot23_e6_random}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & F1 (macro) & F1 (w) & FPR & DR & Extraction $\mu$s/flow & Mean delay s \\
+\midrule
+GroupCascade (ours) & 0.9962 $\pm$ 0.0006 & 0.9975 $\pm$ 0.0003 & 0.0029 $\pm$ 0.0005 & 0.9978 $\pm$ 0.0004 & 6.5 $\pm$ 0.2 & 0.253 $\pm$ 0.008 \\
+Paper: RF, all paper features & 0.9994 $\pm$ 0.0001 & 0.9991 $\pm$ 0.0002 & 0.0019 $\pm$ 0.0006 & 0.9998 $\pm$ 0.0001 & 99.9 $\pm$ 29.6 & 8.333 $\pm$ 1.227 \\
+Paper: XGB, all paper features & 0.9997 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 0.0005 $\pm$ 0.0003 & 0.9998 $\pm$ 0.0001 & 99.9 $\pm$ 29.6 & 8.333 $\pm$ 1.227 \\
+All groups, XGB (monolithic) & 0.9996 $\pm$ 0.0001 & 0.9996 $\pm$ 0.0001 & 0.0004 $\pm$ 0.0002 & 0.9997 $\pm$ 0.0001 & 159.0 $\pm$ 42.1 & 8.333 $\pm$ 1.227 \\
+Paper: RF, effective features (E) & 0.9992 $\pm$ 0.0001 & 0.9991 $\pm$ 0.0002 & 0.0019 $\pm$ 0.0005 & 0.9998 $\pm$ 0.0001 & 99.9 $\pm$ 29.6 & 8.333 $\pm$ 1.227 \\
+Ablation: depth-only cascade (all groups) & 0.9983 $\pm$ 0.0004 & 0.9983 $\pm$ 0.0003 & 0.0016 $\pm$ 0.0004 & 0.9983 $\pm$ 0.0003 & 45.0 $\pm$ 2.6 & 2.812 $\pm$ 1.403 \\
+Ablation: group-only cascade (full sessions) & 0.9972 $\pm$ 0.0004 & 0.9984 $\pm$ 0.0003 & 0.0025 $\pm$ 0.0009 & 0.9989 $\pm$ 0.0002 & 27.3 $\pm$ 6.0 & 8.333 $\pm$ 1.227 \\
+Static, extraction-matched & 0.7858 $\pm$ 0.0047 & 0.9072 $\pm$ 0.0010 & 0.0623 $\pm$ 0.0018 & 0.9995 $\pm$ 0.0001 & 1.5 $\pm$ 0.0 & 0.000 $\pm$ 0.000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{GroupCascade vs. baselines (temporal split, 5 seeds) [iot23]}
+\label{tab:iot23_e6_temporal}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & F1 (macro) & F1 (w) & FPR & DR & Extraction $\mu$s/flow & Mean delay s \\
+\midrule
+GroupCascade (ours) & 0.9922 $\pm$ 0.0009 & 0.9946 $\pm$ 0.0003 & 0.0016 $\pm$ 0.0013 & 0.9926 $\pm$ 0.0010 & 17.5 $\pm$ 5.2 & 3.217 $\pm$ 1.730 \\
+Paper: RF, all paper features & 0.9694 $\pm$ 0.0001 & 0.9716 $\pm$ 0.0001 & 0.0046 $\pm$ 0.0002 & 0.9632 $\pm$ 0.0015 & 58.7 $\pm$ 0.0 & 8.092 $\pm$ 0.000 \\
+Paper: XGB, all paper features & 0.9951 $\pm$ 0.0000 & 0.9956 $\pm$ 0.0000 & 0.0009 $\pm$ 0.0000 & 0.9941 $\pm$ 0.0000 & 58.7 $\pm$ 0.0 & 8.092 $\pm$ 0.000 \\
+All groups, XGB (monolithic) & 0.9950 $\pm$ 0.0000 & 0.9954 $\pm$ 0.0000 & 0.0013 $\pm$ 0.0000 & 0.9938 $\pm$ 0.0000 & 100.5 $\pm$ 0.0 & 8.092 $\pm$ 0.000 \\
+Paper: RF, effective features (E) & 0.9695 $\pm$ 0.0001 & 0.9716 $\pm$ 0.0001 & 0.0046 $\pm$ 0.0003 & 0.9625 $\pm$ 0.0011 & 58.7 $\pm$ 0.0 & 8.092 $\pm$ 0.000 \\
+Ablation: depth-only cascade (all groups) & 0.9934 $\pm$ 0.0000 & 0.9949 $\pm$ 0.0000 & 0.0003 $\pm$ 0.0000 & 0.9923 $\pm$ 0.0000 & 62.1 $\pm$ 3.4 & 5.699 $\pm$ 0.000 \\
+Ablation: group-only cascade (full sessions) & 0.9959 $\pm$ 0.0010 & 0.9973 $\pm$ 0.0005 & 0.0050 $\pm$ 0.0000 & 0.9985 $\pm$ 0.0008 & 21.4 $\pm$ 2.5 & 8.092 $\pm$ 0.000 \\
+Static, extraction-matched & 0.9023 $\pm$ 0.1024 & 0.9518 $\pm$ 0.0417 & 0.0458 $\pm$ 0.0298 & 0.9969 $\pm$ 0.0030 & 11.5 $\pm$ 9.5 & 0.232 $\pm$ 0.333 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Base-paper ablation: effective set E = proto, orig_port, resp_port, resp_port_class, ttl_first, app_first, fwd_syn, fwd_synack, fwd_ack, fwd_psh, fwd_urg, bwd_ack, state, resp_seen, duration, fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes, pkt_ratio, byte_ratio, fwd_payload, bwd_payload, payload_pkts, first_payload_len, first_payload_ent, first_payload_print, first_payload_dir [iot23]}
+\label{tab:iot23_e2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Set & #features & F1 (w) & F1 (macro) \\
+\midrule
+effective & 28 & 0.9990 & 0.9991 \\
+control & 15 & 0.3187 & 0.3746 \\
+all\_paper & 43 & 0.9989 & 0.9992 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Session merging (k) [iot23]}
+\label{tab:iot23_e8}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+k & split & n\_sessions & f1\_macro & f1\_w \\
+\midrule
+1 & random (paper) & 92830 & 0.994 & 0.9987 \\
+1 & temporal & 92830 & 0.9552 & 0.9977 \\
+2 & random (paper) & 98196 & 0.9973 & 0.9985 \\
+2 & temporal & 98196 & 0.939 & 0.9846 \\
+3 & random (paper) & 100369 & 0.9964 & 0.9993 \\
+3 & temporal & 100369 & 0.9267 & 0.9707 \\
+all & random (paper) & 116538 & 0.9992 & 0.9989 \\
+all & temporal & 116538 & 0.9695 & 0.9714 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Base-paper protocol (paper groups B,F,S,C,P; random 70/30; 5 seeds) [medbiot]}
+\label{tab:medbiot_e1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Accuracy & Precision (w) & Recall (w) & F1 (w) & F1 (macro) & Train s & Size KB & $\mu$s/flow \\
+\midrule
+DT & 0.9988 $\pm$ 0.0002 & 0.9989 $\pm$ 0.0002 & 0.9988 $\pm$ 0.0002 & 0.9988 $\pm$ 0.0002 & 0.9887 $\pm$ 0.0039 & 0.71 $\pm$ 0.08 & 31 $\pm$ 1 & 0.58 $\pm$ 0.05 \\
+RF & 0.9992 $\pm$ 0.0001 & 0.9993 $\pm$ 0.0001 & 0.9992 $\pm$ 0.0001 & 0.9992 $\pm$ 0.0001 & 0.9943 $\pm$ 0.0032 & 1.76 $\pm$ 0.17 & 3787 $\pm$ 88 & 74.06 $\pm$ 14.30 \\
+KNN & 0.9976 $\pm$ 0.0002 & 0.9976 $\pm$ 0.0002 & 0.9976 $\pm$ 0.0002 & 0.9976 $\pm$ 0.0002 & 0.9925 $\pm$ 0.0031 & 0.17 $\pm$ 0.01 & 13445 $\pm$ 0 & 461.53 $\pm$ 117.20 \\
+XGB & 0.9992 $\pm$ 0.0001 & 0.9992 $\pm$ 0.0001 & 0.9992 $\pm$ 0.0001 & 0.9992 $\pm$ 0.0001 & 0.9948 $\pm$ 0.0017 & 34.44 $\pm$ 10.44 & 1926 $\pm$ 17 & 14.20 $\pm$ 2.68 \\
+MLP & 0.9964 $\pm$ 0.0006 & 0.9964 $\pm$ 0.0006 & 0.9964 $\pm$ 0.0006 & 0.9964 $\pm$ 0.0006 & 0.9907 $\pm$ 0.0032 & 68.68 $\pm$ 15.01 & 177 $\pm$ 0 & 5.48 $\pm$ 0.27 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ten-fold cross-validation (as in the base paper) [medbiot]}
+\label{tab:medbiot_e1cv}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Model & Accuracy & F1 (w) & F1 (macro) \\
+\midrule
+DT & 0.9990 $\pm$ 0.0003 & 0.9990 $\pm$ 0.0003 & 0.9945 $\pm$ 0.0049 \\
+RF & 0.9993 $\pm$ 0.0003 & 0.9993 $\pm$ 0.0003 & 0.9962 $\pm$ 0.0044 \\
+XGB & 0.9993 $\pm$ 0.0003 & 0.9993 $\pm$ 0.0003 & 0.9971 $\pm$ 0.0032 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Leakage / shortcut audit: macro-F1 under three evaluation protocols [medbiot]}
+\label{tab:medbiot_e3}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Features (RF) & random (paper) & random, de-duplicated test & temporal & test dup. rate (random) \\
+\midrule
+paper (B,F,S,C,P) & 0.9943 $\pm$ 0.0032 & 0.9932 $\pm$ 0.0040 & 0.9955 $\pm$ 0.0003 & 0.173 $\pm$ 0.002 \\
+paper w/o identifiers & 0.9893 $\pm$ 0.0034 & 0.9886 $\pm$ 0.0040 & 0.9901 $\pm$ 0.0003 & 0.563 $\pm$ 0.001 \\
+all groups & 0.9946 $\pm$ 0.0033 & 0.9940 $\pm$ 0.0039 & 0.9963 $\pm$ 0.0001 & 0.018 $\pm$ 0.001 \\
+all groups w/o identifiers & 0.9946 $\pm$ 0.0030 & 0.9940 $\pm$ 0.0036 & 0.9956 $\pm$ 0.0009 & 0.033 $\pm$ 0.001 \\
+identifiers only (ports+TTL) & 0.9483 $\pm$ 0.0067 & – & 0.8974 $\pm$ 0.0007 & – \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-out generalisation to unseen captures/devices [medbiot]}
+\label{tab:medbiot_e4}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Features (XGB, binary) & Mean DR (unseen) & Min DR & Mean FPR (unseen) \\
+\midrule
+paper (B,F,S,C,P) & 0.9820 $\pm$ 0.0390 & 0.8947 & 0.0283 $\pm$ 0.0588 \\
+paper w/o identifiers & 0.9997 $\pm$ 0.0003 & 0.9991 & 0.0271 $\pm$ 0.0563 \\
+all groups & 0.9909 $\pm$ 0.0195 & 0.9474 & 0.0668 $\pm$ 0.1441 \\
+all groups w/o identifiers & 0.9908 $\pm$ 0.0194 & 0.9474 & 0.1844 $\pm$ 0.3132 \\
+identifiers only (ports+TTL) & 0.9998 $\pm$ 0.0004 & 0.9988 & 0.0610 $\pm$ 0.1251 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{GroupCascade vs. baselines (random (paper) split, 5 seeds) [medbiot]}
+\label{tab:medbiot_e6_random}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & F1 (macro) & F1 (w) & FPR & DR & Extraction $\mu$s/flow & Mean delay s \\
+\midrule
+GroupCascade (ours) & 0.9831 $\pm$ 0.0041 & 0.9952 $\pm$ 0.0013 & 0.0009 $\pm$ 0.0008 & 0.9944 $\pm$ 0.0010 & 5.6 $\pm$ 1.7 & 0.373 $\pm$ 0.278 \\
+Paper: RF, all paper features & 0.9943 $\pm$ 0.0032 & 0.9992 $\pm$ 0.0001 & 0.0004 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 110.7 $\pm$ 22.0 & 16.715 $\pm$ 2.729 \\
+Paper: XGB, all paper features & 0.9948 $\pm$ 0.0017 & 0.9992 $\pm$ 0.0001 & 0.0005 $\pm$ 0.0000 & 0.9997 $\pm$ 0.0001 & 110.7 $\pm$ 22.0 & 16.715 $\pm$ 2.729 \\
+All groups, XGB (monolithic) & 0.9935 $\pm$ 0.0040 & 0.9994 $\pm$ 0.0001 & 0.0003 $\pm$ 0.0002 & 0.9998 $\pm$ 0.0000 & 174.4 $\pm$ 31.2 & 16.715 $\pm$ 2.729 \\
+Paper: RF, effective features (E) & 0.9948 $\pm$ 0.0033 & 0.9993 $\pm$ 0.0001 & 0.0004 $\pm$ 0.0001 & 0.9997 $\pm$ 0.0001 & 110.7 $\pm$ 22.0 & 16.715 $\pm$ 2.729 \\
+Ablation: depth-only cascade (all groups) & 0.9798 $\pm$ 0.0058 & 0.9953 $\pm$ 0.0005 & 0.0007 $\pm$ 0.0002 & 0.9956 $\pm$ 0.0005 & 32.9 $\pm$ 0.6 & 0.001 $\pm$ 0.000 \\
+Ablation: group-only cascade (full sessions) & 0.9921 $\pm$ 0.0042 & 0.9966 $\pm$ 0.0014 & 0.0002 $\pm$ 0.0001 & 0.9949 $\pm$ 0.0025 & 52.1 $\pm$ 8.4 & 16.715 $\pm$ 2.729 \\
+Static, extraction-matched & 0.9244 $\pm$ 0.0615 & 0.9501 $\pm$ 0.0534 & 0.0022 $\pm$ 0.0005 & 0.9965 $\pm$ 0.0024 & 4.1 $\pm$ 1.6 & 0.138 $\pm$ 0.113 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{GroupCascade vs. baselines (temporal split, 5 seeds) [medbiot]}
+\label{tab:medbiot_e6_temporal}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & F1 (macro) & F1 (w) & FPR & DR & Extraction $\mu$s/flow & Mean delay s \\
+\midrule
+GroupCascade (ours) & 0.9891 $\pm$ 0.0021 & 0.9936 $\pm$ 0.0018 & 0.0011 $\pm$ 0.0002 & 0.9953 $\pm$ 0.0030 & 5.6 $\pm$ 2.1 & 0.294 $\pm$ 0.166 \\
+Paper: RF, all paper features & 0.9955 $\pm$ 0.0003 & 0.9975 $\pm$ 0.0002 & 0.0020 $\pm$ 0.0001 & 0.9999 $\pm$ 0.0000 & 93.8 $\pm$ 0.0 & 26.127 $\pm$ 0.000 \\
+Paper: XGB, all paper features & 0.9929 $\pm$ 0.0000 & 0.9971 $\pm$ 0.0000 & 0.0022 $\pm$ 0.0000 & 0.9999 $\pm$ 0.0000 & 93.8 $\pm$ 0.0 & 26.127 $\pm$ 0.000 \\
+All groups, XGB (monolithic) & 0.9959 $\pm$ 0.0000 & 0.9986 $\pm$ 0.0000 & 0.0012 $\pm$ 0.0000 & 0.9999 $\pm$ 0.0000 & 150.4 $\pm$ 0.0 & 26.127 $\pm$ 0.000 \\
+Paper: RF, effective features (E) & 0.9958 $\pm$ 0.0002 & 0.9975 $\pm$ 0.0003 & 0.0019 $\pm$ 0.0002 & 0.9999 $\pm$ 0.0000 & 93.8 $\pm$ 0.0 & 26.127 $\pm$ 0.000 \\
+Ablation: depth-only cascade (all groups) & 0.9967 $\pm$ 0.0000 & 0.9963 $\pm$ 0.0000 & 0.0010 $\pm$ 0.0000 & 0.9959 $\pm$ 0.0000 & 33.1 $\pm$ 1.4 & 0.002 $\pm$ 0.000 \\
+Ablation: group-only cascade (full sessions) & 0.9889 $\pm$ 0.0008 & 0.9950 $\pm$ 0.0003 & 0.0012 $\pm$ 0.0002 & 0.9985 $\pm$ 0.0000 & 43.3 $\pm$ 5.3 & 26.127 $\pm$ 0.000 \\
+Static, extraction-matched & 0.9416 $\pm$ 0.0549 & 0.9531 $\pm$ 0.0546 & 0.0032 $\pm$ 0.0013 & 0.9969 $\pm$ 0.0029 & 4.4 $\pm$ 2.0 & 0.127 $\pm$ 0.103 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Base-paper ablation: effective set E = proto, orig_port, resp_port, resp_port_class, app_first, fwd_syn, fwd_ack, fwd_psh, fwd_fin, fwd_finack, bwd_synack, bwd_ack, bwd_psh, bwd_fin, bwd_finack, state, handshake_ok, resp_seen, closed_fin, closed_rst, duration, fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes, pkt_ratio, byte_ratio, fwd_payload, bwd_payload, payload_pkts, first_payload_len, first_payload_ent, first_payload_print, first_payload_dir [medbiot]}
+\label{tab:medbiot_e2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Set & #features & F1 (w) & F1 (macro) \\
+\midrule
+effective & 34 & 0.9991 & 0.9963 \\
+control & 9 & 0.3168 & 0.1709 \\
+all\_paper & 43 & 0.9991 & 0.9964 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Session merging (k) [medbiot]}
+\label{tab:medbiot_e8}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+k & split & n\_sessions & f1\_macro & f1\_w \\
+\midrule
+1 & random (paper) & 109175 & 0.9922 & 0.9992 \\
+1 & temporal & 109175 & 0.9953 & 0.9974 \\
+2 & random (paper) & 109250 & 0.9942 & 0.9992 \\
+2 & temporal & 109250 & 0.9965 & 0.998 \\
+3 & random (paper) & 109251 & 0.994 & 0.9991 \\
+3 & temporal & 109251 & 0.9965 & 0.9979 \\
+all & random (paper) & 109252 & 0.9964 & 0.9991 \\
+all & temporal & 109252 & 0.9955 & 0.9976 \\
+\bottomrule
+\end{tabular}}
+\end{table}

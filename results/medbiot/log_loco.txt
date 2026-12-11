@@ -1,0 +1,16 @@
+[medbiot] 109252 sessions; classes {'Benign': 45584, 'BashLite-C&C': 20000, 'BashLite-Spread': 20000, 'Mirai-Spread': 20000, 'Mirai-C&C': 3544, 'Torii': 124}
+=== loco ===
+  E4 held-out fan: done
+  E4 held-out light: done
+  E4 held-out lock: done
+  E4 held-out raspberry1: done
+  E4 held-out raspberry2: done
+  E4 held-out switch: done
+                              detection_rate     fpr  f1_macro
+features                                                      
+all groups                            0.9909  0.0668    0.9098
+all groups w/o identifiers            0.9908  0.1844    0.8038
+identifiers only (ports+TTL)          0.9998  0.0610    0.8930
+paper (B,F,S,C,P)                     0.9820  0.0283    0.9339
+paper w/o identifiers                 0.9997  0.0271    0.9406
+done in 423s

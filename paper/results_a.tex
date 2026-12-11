@@ -1,0 +1,149 @@
+% ---------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\subsection{Datasets and parsing}
+Table~\ref{tab:data} summarises the data. The parser processes a median of
+$2.7\times10^5$ (IoT-23) and $1.0\times10^5$ (MedBIoT) packets/s on one laptop
+core, and 99.98--100\,\% of IoT-23 packets are attributed to a labelled Zeek
+connection; without fragment reassembly only 79\,\% of the Mirai capture 34-1
+would have been attributable.
+
+\begin{table}[t]
+\centering
+\caption{Data used (raw PCAPs, all public).}
+\label{tab:data}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Captures & PCAP (MB) & Packets & Sessions \\
+\midrule
+IoT-23~\cite{iot23} & 10 & 731 & 3.0\,M & 1.21\,M \\
+MedBIoT~\cite{medbiot} & 33 & 1\,903 & 7.5\,M & 1.38\,M \\
+\midrule
+\multicolumn{5}{l}{\textit{Classes.} IoT-23: Benign, PortScan, C\&C, DDoS, Attack.} \\
+\multicolumn{5}{l}{MedBIoT: Benign, \{Mirai, BashLite\}$\times$\{C\&C, Spread\}, Torii.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Measured acquisition cost per feature group (online extractor, $7.9\times10^5$ real packets). Shared costs: header decoding 3.33\,$\mu$s/packet, flow table 1.09\,$\mu$s/packet.}
+\label{tab:cost}
+\begin{tabular}{lrr|lrr}
+\toprule
+Group & $\mu$s/pkt & origin & Group & $\mu$s/pkt & origin\\
+\midrule
+B basic & 0.37 & \cite{he2024} & P payload & 2.43 & \cite{he2024}\\
+F flags & 1.21 & \cite{he2024} & T timing & 1.24 & new\\
+S status & 1.05 & \cite{he2024} & Z size/shape & 1.72 & new\\
+C communication & 0.89 & \cite{he2024} & H host context & 17.2$^\dagger$ & new\\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\dagger$ $\mu$s per flow (H is updated once per new flow).}
+\end{tabular}
+\end{table}
+
+\subsection{The base-paper result reproduces under its own protocol (E1)}
+With the base paper's groups, a random 70/30 split and ten-fold CV, DT, RF
+and XGB reach $0.9994$--$0.9997$ macro-F1 on IoT-23 and $0.994$--$0.997$ on
+MedBIoT (Table~\ref{tab:e1}), consistent with the $>$99.5\,\% reported in
+\cite{he2024}. The MLP is weaker (0.942 on IoT-23), again in line with the
+base paper's observation that classical learners suit these features.
+
+\begin{table}[t]
+\centering
+\caption{E1: base-paper protocol (groups B,F,S,C,P; random 70/30; mean$\pm$std over 5 seeds).}
+\label{tab:e1}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{IoT-23} & \multicolumn{2}{c}{MedBIoT}\\
+Model & F1 (w) & F1 (macro) & F1 (w) & F1 (macro)\\
+\midrule
+DT  & 0.9996$\pm$0.0002 & 0.9996$\pm$0.0002 & 0.9988$\pm$0.0002 & 0.9887$\pm$0.0039\\
+RF  & 0.9991$\pm$0.0002 & 0.9994$\pm$0.0001 & 0.9992$\pm$0.0001 & 0.9943$\pm$0.0032\\
+KNN & 0.9957$\pm$0.0002 & 0.9965$\pm$0.0002 & 0.9976$\pm$0.0002 & 0.9925$\pm$0.0031\\
+XGB & 0.9997$\pm$0.0001 & 0.9997$\pm$0.0001 & 0.9992$\pm$0.0001 & 0.9948$\pm$0.0017\\
+MLP & 0.9441$\pm$0.0031 & 0.9423$\pm$0.0024 & 0.9964$\pm$0.0006 & 0.9907$\pm$0.0032\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{How much of the score is a shortcut? (E2, E3, E4)}
+\textbf{The base-paper ablation is weakly selective.} Applying the
+F1$>$30\,\% rule of \cite{he2024} keeps 28 of the 43 paper features on IoT-23
+and 34 on MedBIoT---including every port and TTL field---because a single
+feature easily exceeds 30\,\% weighted F1 when one class holds a third of the
+data. The effective set scores like the full set (0.999 vs.\ 0.999 macro-F1);
+the control set collapses (0.37 / 0.17).
+
+\textbf{Identifiers alone nearly solve the random split.} Five identifier
+fields (two ports, port class, two TTLs) reach 0.984 macro-F1 on IoT-23 under
+the random split (Table~\ref{tab:e3}, Fig.~\ref{fig:audit}) but only 0.796
+under the temporal split; on MedBIoT 0.948 vs.\ 0.897. 26\,\% of the IoT-23
+random-split test sessions have an exact duplicate feature vector in training
+(75\,\% once identifiers are removed). Removing identifiers from the paper's
+features drops IoT-23 macro-F1 from 0.999 to 0.876, i.e.\ the paper groups
+\emph{depend} on identifiers there. Our groups T, Z and H close this gap:
+without any identifier the full group set keeps 0.998 (random) and
+\textbf{0.993 (temporal)}.
+
+\textbf{Unseen malware families remain hard.} In leave-one-capture-out
+binary detection on IoT-23 (Fig.~\ref{fig:loco}) every feature set misses part
+of an unseen family (mean detection 0.47--0.73); the Mirai capture, whose DDoS
+behaviour occurs nowhere else, is detected at most 25\,\%. Identifiers are the
+\emph{worst} at generalising (0.47), and removing them from the paper features
+\emph{raises} unseen-family detection from 0.53 to 0.73. On MedBIoT, where the
+held-out unit is a device rather than a family (all bots occur on every
+device), all feature sets generalise ($\ge$0.98).
+
+\begin{table}[t]
+\centering
+\caption{E3: macro-F1 (RF, 5 seeds) under three protocols, IoT-23.}
+\label{tab:e3}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Features & random & random, dedup. & temporal & dup.\ rate\\
+\midrule
+paper (B,F,S,C,P) & 0.9994 & 0.9978 & 0.9694 & 0.260\\
+paper w/o identifiers & 0.8758 & 0.9204 & 0.8723 & 0.750\\
+all groups (ours) & 0.9993 & 0.9993 & 0.9943 & 0.008\\
+all groups w/o identifiers & 0.9982 & 0.9981 & 0.9933 & 0.035\\
+identifiers only & 0.9842 & -- & 0.7955 & --\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{How early can each group decide? (E5)}
+Fig.~\ref{fig:depth} shows macro-F1 per group and packet depth (temporal
+split). The paper groups need the second packet (0.983) to approach their
+full-session accuracy (0.995); at the first packet they reach 0.775. With
+the added groups, \textbf{0.971 is reached at the first packet} and 0.990 at
+the second, mainly thanks to H, which alone scores 0.971 and is available
+before any response arrives. Group P (payload) is the slowest to become
+informative (no payload in the first three packets of most TCP sessions) and
+also the most expensive per packet (Table~\ref{tab:cost})---exactly the kind of
+group a cascade should postpone. MedBIoT shows the same pattern: the paper
+groups reach 0.873 at the first packet and all groups 	extbf{0.989}
+(0.996 at the second packet).
+
+\subsection{Attack mechanisms from group-level attributions (E7)}
+Aggregating TreeSHAP~\cite{shap} values by group (Fig.~\ref{fig:shap})
+recovers the mechanistic reading of \cite{he2024} without manual ablation:
+DDoS is decided almost entirely by flags (99\,\% of attribution, dominated by
+the URG/ACK/PSH pattern of Mirai's flood), port scans by connection state (S0/REJ)
+and host context (many hosts, same port), and C\&C by host context
+(connection count and periodicity of the bot's beaconing). On MedBIoT,
+BashLite C\&C is recognised by the printable first payload (its plaintext
+IRC-style commands), BashLite and Mirai propagation by the host context
+(number of distinct destinations, share of connections to the same host),
+and Torii by payload volume.
+
+\subsection{Session merging (E8)}
+\label{sec:merge}
+The base paper keeps only the first session of each merged flow ($k{=}1$).
+On IoT-23 this removes 20\,\% of the sessions and lowers temporal-split
+macro-F1 from 0.970 to 0.955; on MedBIoT the effect is negligible because
+almost every 5-tuple occurs once. We therefore keep all sessions in the
+remaining experiments.

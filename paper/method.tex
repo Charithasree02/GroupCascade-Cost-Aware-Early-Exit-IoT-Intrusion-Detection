@@ -1,0 +1,147 @@
+% ---------------------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+Fig.~\ref{fig:overview} summarises the pipeline. Stages 1--3 re-implement the
+base paper~\cite{he2024} on raw captures; stages 4--6 are the contributions of
+this work.
+
+\subsection{Fast protocol parsing}
+The parser memory-maps a libpcap file and walks only the 16-byte record
+headers in Python; every header field (IPv4, TCP, UDP, ICMP) is then gathered
+with vectorised NumPy indexing. Non-first IPv4 fragments inherit the ports of
+the first fragment with the same (source, destination, protocol, IP-ID), which
+is essential for Mirai's fragmented UDP floods (38\,326 fragments in IoT-23
+capture 34-1). A ``DPI-lite'' signature of the first payload bytes identifies
+HTTP, TLS, SSH, Telnet and DNS, mirroring the protocol identification of
+\cite{he2024}. Payload statistics (Shannon entropy and printable ratio of the
+first 32 payload bytes) are computed only for payload-carrying packets.
+
+\subsection{Sessions and ground truth}
+For IoT-23 every packet is assigned to its Zeek~\cite{paxson1999} connection by a direction-free
+5-tuple hash and an as-of join on time (packet time $t \in [t_c,\, t_c+d_c+5\,\mathrm{s}]$ for a connection starting at $t_c$ with duration $d_c$),
+so the session definition and the labels are exactly those released with the
+dataset. For MedBIoT, which ships no flow labels, a label-free sessioniser
+splits a 5-tuple on idle gaps $>60$\,s or a fresh SYN after FIN/RST; the label
+is that of the capture file. The originator is the first sender, except that a
+first-seen SYN-ACK flips it (Zeek's rule). The base paper's session merging
+(same 5-tuple, gap $\le t$, keep the first $k$ sessions) is implemented as an
+option and evaluated in Sec.~\ref{sec:merge}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_overview.pdf}
+\caption{Pipeline. Blue: the base-paper pipeline~\cite{he2024}, re-implemented on raw captures. Orange: contributions of this work---measured group costs, Cost-Aware Group Selection (CAGS) and the confidence-gated GroupCascade.}
+\label{fig:overview}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Feature groups. B--P follow the protocol-role groups of~\cite{he2024}; T, Z, H are added here. Identifier-like features (audited in Sec.~\ref{sec:results}) are marked $^\ddagger$.}
+\label{tab:groups}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llp{5.6cm}}
+\toprule
+Group & \# & Features \\
+\midrule
+B basic & 6 & protocol, originator/responder port$^\ddagger$, port class$^\ddagger$, first TTL$^\ddagger$, application signature \\
+F flags & 18 & per direction: SYN, SYN-ACK, ACK, PSH, FIN, FIN-ACK, RST, RST-ACK, URG counts \\
+S status & 5 & connection state (S0, REJ, S1, SF, RSTO, RSTR, SH, OTH, UDP/ICMP 1-/2-way), handshake, response seen, FIN/RST close \\
+C comm. & 7 & duration (F29), packets and bytes per direction (F30--F33), packet and byte ratios \\
+P payload & 7 & payload bytes per direction, payload packets, first payload length/entropy/printable ratio/direction \\
+\midrule
+T timing & 7 & IAT mean/std/min/max, forward IAT, first-response latency, direction switches \\
+Z size & 11 & per-direction length moments, initial TCP windows, TCP header length, responder TTL$^\ddagger$ \\
+H host ctx. & 10 & for the originator over the past 60\,s: \#connections, \#destinations, \#ports, TCP/UDP/ICMP shares, protocol entropy, same-port and same-host shares, gap \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Semantic feature groups}
+Table~\ref{tab:groups} lists the eight groups. B, F, S, C and P follow the
+protocol-role grouping of \cite{he2024} (Table~IV there: basic information,
+flags, transmission status, communication incl.\ F29--F33, payload). We add
+\begin{itemize}
+\item \textbf{T (timing):} inter-arrival statistics, forward IAT, first-response latency, direction switches;
+\item \textbf{Z (size/header shape):} per-direction packet-length moments, initial TCP windows, TCP header length, responder TTL;
+\item \textbf{H (causal host context):} for the originating host, over the previous $W{=}60$\,s, the number of connections, distinct destinations and ports, protocol mix and its entropy, and the share of earlier connections to the same port/host. Only connections that \emph{started before} the current one are used, so H is available at the first packet and cannot leak the future.
+\end{itemize}
+H operationalises the base paper's stated future work on ``the relationship
+between features of different protocols''. All packet-level groups can be
+computed on the first $n$ packets of a session,
+$n\in\{1,2,3,5,8,\text{full}\}$, which is what enables early decisions.
+
+\subsection{Measured acquisition cost}
+\label{sec:cost}
+Each group is implemented as an independent incremental state machine
+(\texttt{gcids/stream.py}). Running the online extractor with one group at a
+time over $8\times10^5$ real packets gives the marginal cost $c_g$ per packet
+(Table~\ref{tab:cost}); H is updated once per new flow (cost $c_H$). The online
+extractor reproduces the offline features exactly (unit-tested on real traffic
+for $n\in\{1,3,8,\text{full}\}$). A stage that uses group set $S$ on the first
+$n$ packets of a flow of length $L$ costs
+\begin{equation}
+c(S,n,L)=\Big(c_{\mathrm{ft}}+\sum_{g\in S\setminus\{H\}}c_g\Big)\min(n,L)+[H\in S]\,c_H + c_{\mathrm{model}},
+\label{eq:cost}
+\end{equation}
+where $c_{\mathrm{ft}}$ is the flow-table/buffer cost per packet and
+$c_{\mathrm{model}}$ the measured inference time. The stage can only decide
+after the $n$-th packet has arrived, i.e.\ with delay $t_n$.
+
+\subsection{Cost-Aware Group Selection (CAGS)}
+Instead of the per-feature F1$>$30\,\% rule of \cite{he2024}, CAGS searches
+over (depth, group set) states. Starting from the empty state it repeatedly
+applies the move---\emph{add one group at the current depth} or \emph{deepen to
+the next packet depth}---that maximises
+\begin{equation}
+\frac{F_1^{\text{val}}(S',n')-F_1^{\text{val}}(S,n)}{\bar c(S',n')-\bar c(S,n)},
+\end{equation}
+the marginal macro-F1 on a validation split per microsecond of mean cost.
+CAGS uses light XGBoost models; the visited states form a nested path
+$(S_1,n_1)\rightarrow(S_2,n_2)\rightarrow\dots$ with $S_i\subseteq S_{i+1}$
+and $n_i\le n_{i+1}$. Strictly improving states are kept as cascade stages
+until the best path F1 is reached (at most six stages). Each search step
+fits $\le|G|+1$ light gradient-boosted models, i.e.\ $O(|G|^2+|D|\,|G|)$ fits
+in total, versus one fit per feature in the base-paper ablation.
+
+\subsection{Asymmetric confidence-gated inference}
+Stage $i$ is a light XGBoost model~\cite{xgboost} on the features of
+$(S_i,n_i)$. A flow leaves the cascade at the first stage whose maximum class
+probability is $\ge\tau_b$ if the stage predicts \emph{Benign} and
+$\ge\tau_m$ otherwise; the last stage always decides. A stricter $\tau_m$
+prevents cheap early stages from raising false alarms. Packet headers of undecided flows
+are buffered, so a newly activated group is computed once over the first
+$n_{i+1}$ packets and earlier groups are never recomputed; the cost of exiting
+at stage $i$ is $c(S_i,n_i,L)+\sum_{j\le i}c_{\mathrm{model},j}$. The pair
+$(\tau_b,\tau_m)$ is chosen on a grid as the cheapest setting whose
+validation macro-F1 is within $\delta=0.003$ of the last stage \emph{and}
+whose false-positive rate exceeds the last stage's by at most 0.2 points.
+Both CAGS and threshold tuning use a \emph{temporal} validation split (the
+latest 25\,\% of each (capture, class) in the training data), so that the
+thresholds are tuned under the same kind of drift they will face. Stage
+models are then refitted on all training data.
+
+% ---------------------------------------------------------------------------
+\section{Experimental protocol}
+\label{sec:protocol}
+\textbf{Data.} IoT-23~\cite{iot23}: 10 captures (3 benign devices: Philips Hue,
+Amazon Echo, Somfy lock; 7 malware captures: Hide\&Seek, Muhstik, Hakai,
+Torii$\times$2, Mirai, Trojan). Classes: Benign, PortScan, C\&C, DDoS, Attack.
+MedBIoT~\cite{medbiot}: fine-grained captures of 4 device types under Mirai,
+BashLite and Torii; classes Benign, Mirai-C\&C, Mirai-Spread, BashLite-C\&C,
+BashLite-Spread, Torii. As in \cite{he2024} each (capture, class) is capped (here
+at 20\,000 sessions).
+
+\textbf{Protocols.} (i) \emph{Random} stratified 70/30 split and 10-fold CV,
+as in \cite{he2024}; (ii) the same split with test sessions whose feature
+vector also occurs in training removed (\emph{de-duplicated}); (iii)
+\emph{temporal}: within every (capture, class) the latest 30\,\% of sessions
+form the test set; (iv) \emph{leave-one-capture-out} (IoT-23) /
+\emph{leave-one-device-out} (MedBIoT) binary detection, i.e.\ unseen malware
+family or device. All feature selection, CAGS and $\tau$ tuning use training
+data only. Identifier-like features (ports, port class, TTLs) are audited by
+removing them and by training on them alone.
+
+\textbf{Models and statistics.} DT, RF, KNN and XGB as in \cite{he2024}, an
+MLP as a neural baseline, five seeds, mean$\pm$std; paired differences are
+tested with the exact McNemar test~\cite{mcnemar}.

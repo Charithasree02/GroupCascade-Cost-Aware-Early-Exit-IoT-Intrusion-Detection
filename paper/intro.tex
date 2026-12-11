@@ -1,0 +1,75 @@
+% ---------------------------------------------------------------------------
+\section{Introduction}
+IoT devices are attractive botnet recruits precisely because they cannot afford
+heavy defences~\cite{mirai}. Network intrusion detection for IoT therefore has
+to be accurate \emph{and} cheap enough to run on a gateway or on the device
+itself. He~\emph{et al.}~\cite{he2024} recently proposed a lightweight method
+that parses raw PCAPs into interpretable, protocol-header-level features,
+merges sessions by 5-tuple, and groups the features by their role in the
+protocol's communication process (basic information, flags, transmission
+status, communication, payload). With classical learners it reports more
+than 99.5\,\% accuracy and F1 on Bot-IoT, MedBIoT and MQTT-IoT-IDS2020.
+
+Three aspects of that design leave room for improvement.
+\emph{(i) Groups are used only after the fact.} The grouping explains which
+features matter for which attack, but at inference time every feature of every
+group is still computed, always over the \emph{entire} session. Yet the groups
+differ markedly in what they cost to compute and in how early they become
+informative: a port number is known at the first packet, payload statistics
+require byte-level inspection, and session totals are only final when the
+session ends. \emph{(ii) Feature selection is a fixed-threshold ablation} (a
+feature is ``effective'' if it alone reaches F1$>$30\,\%), which ignores both
+cost and interactions. \emph{(iii) The evaluation} uses a random 70/30 split of
+sessions. Attack traffic in IoT captures is extremely repetitive (scans and
+floods produce thousands of identical sessions), and features such as ports
+and TTLs identify the capture environment as much as the attack, so random
+splits can reward memorisation rather than detection~\cite{arp2022,sommer2010,engelen2021}.
+
+This paper keeps the base paper's semantic, protocol-aware feature groups and
+turns them into an inference-time resource. Our contributions are:
+\begin{enumerate}
+\item \textbf{A faithful, open re-implementation} of the base-paper pipeline on
+raw public PCAPs (IoT-23 and MedBIoT, the latter one of the base paper's
+datasets), with a vectorised parser (incl.\ IP-fragment reassembly), exact
+alignment to the released ground truth, and an online extractor whose features
+are verified to match the offline ones.
+\item \textbf{GroupCascade}, a cost-aware early-exit cascade over feature
+groups \emph{and} packet depth. Each group's acquisition cost is measured;
+a greedy Cost-Aware Group Selection (CAGS) builds nested stages by best
+marginal F1 per microsecond; asymmetric confidence thresholds decide when a flow may
+leave. 44--62\,\% of flows are classified at their first packet.
+\item \textbf{Three new groups}---timing, size/header shape, and a causal
+cross-flow host context that addresses the base paper's stated future work on
+relating features across protocols---that remain accurate when identifier
+features are removed.
+\item \textbf{A leakage-aware evaluation} that complements the base paper's
+random split with de-duplicated, temporal, and leave-one-capture/device-out
+protocols plus an identifier-shortcut audit, five seeds and McNemar tests.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Related work}
+\textbf{Lightweight IoT IDS.} Classical learners on hand-crafted flow
+features remain competitive for IoT~\cite{he2024,botiot,mqtt}; Kitsune~\cite{kitsune}
+shows that online, incremental statistics enable packet-rate detection. The
+base paper~\cite{he2024} is distinctive in using header-semantic, interpretable
+features grouped by protocol role; we build directly on it.
+
+\textbf{Early traffic classification.} Bernaille \emph{et al.}~\cite{bernaille2006}
+showed that the sizes of the first few packets suffice to identify
+applications. We generalise ``how many packets'' into a joint choice of packet
+depth and feature group, and decide it per flow at run time.
+
+\textbf{Cost-sensitive cascades.} Cascades of increasingly expensive
+classifiers go back to Viola--Jones~\cite{viola2001}; Xu \emph{et al.}~\cite{xu2014}
+optimise cascades for feature-evaluation cost, and early-exit networks such as
+BranchyNet~\cite{branchynet} stop computation once confident. To our
+knowledge GroupCascade is the first to price \emph{semantic protocol feature
+groups} by their measured extraction cost and to couple that with packet depth
+for IoT intrusion detection.
+
+\textbf{Pitfalls in ML-based security.} Arp \emph{et al.}~\cite{arp2022} list
+data snooping, spurious correlations and inappropriate baselines as pervasive
+pitfalls; Sommer and Paxson~\cite{sommer2010} and Engelen
+\emph{et al.}~\cite{engelen2021} document how dataset artefacts inflate IDS
+results. Our protocol audit applies these lessons to the base paper's setting.

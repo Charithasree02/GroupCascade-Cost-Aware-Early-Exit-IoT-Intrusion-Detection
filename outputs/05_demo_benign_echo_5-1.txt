@@ -1,0 +1,15 @@
+{
+  "packets": 396648,
+  "flow_decisions": 1227,
+  "wall_s": 17.27,
+  "pkts_per_s": 22967,
+  "decisions": {
+    "Benign": 1227
+  },
+  "exit_stage": {
+    "1": 1227
+  },
+  "median_pkts_to_decision": 1.0,
+  "median_s_to_decision": 0.0,
+  "mean_model_cost_us_per_flow": 2.238079039223926
+}
